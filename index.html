@@ -1,0 +1,1639 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#1b2a4a">
+<title>Kumpas Eğitimi</title>
+<style>
+:root{
+  --navy:#1b2a4a;--navy2:#2c3e66;--teal:#1fb5a5;--teal2:#0f8f84;--red:#e30613;--gold:#b19a55;
+  --bg:#eef3f8;--card:#ffffff;--ink:#15203a;--muted:#5b6780;--line:#dbe3ee;
+  --k1:#e21b3c;--k2:#1368ce;--k3:#d89e00;--k4:#26890c;
+  --ok:#1a9d4b;--bad:#d42a3a;--warn:#e98a00;
+  --r:18px;--sh:0 6px 22px rgba(27,42,74,.10);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,system-ui,sans-serif;background:radial-gradient(circle at 8% 12%,rgba(255,201,40,.16) 0 120px,transparent 121px),radial-gradient(circle at 92% 30%,rgba(30,136,229,.12) 0 160px,transparent 161px),radial-gradient(circle at 15% 85%,rgba(67,182,73,.12) 0 140px,transparent 141px),radial-gradient(circle at 85% 90%,rgba(229,57,53,.10) 0 130px,transparent 131px),var(--bg);background-attachment:fixed;color:var(--ink);font-size:17px;overflow-x:hidden}
+button{font:inherit;cursor:pointer;border:none;touch-action:manipulation}
+input,select{font:inherit}
+.hidden{display:none!important}
+
+/* ---------- top bar ---------- */
+#topbar{position:sticky;top:0;z-index:50;background:#fff;border-bottom:6px solid;border-image:linear-gradient(90deg,#43b649,#ffc928,#ff7a2f,#e53935,#f06292,#1e88e5) 1;box-shadow:0 2px 12px rgba(0,0,0,.06);
+  display:flex;align-items:center;gap:14px;padding:8px 16px;flex-wrap:wrap}
+.logos{display:flex;align-items:center;gap:12px}
+.logo-slot{height:54px;display:flex;align-items:center}
+.logo-slot img,.logo-slot svg{height:100%;width:auto;display:block}
+.logo-slot img{mix-blend-mode:multiply}
+.brand-title{flex:1;min-width:180px}
+.brand-ic{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-size:30px;background:linear-gradient(135deg,#ffd84a,#ff7a2f);box-shadow:0 4px 0 #d9561c;transform:rotate(-6deg)}
+.brand-title h1{font-size:26px!important;font-weight:900;letter-spacing:.3px}
+.brand-title small:empty{display:none}
+/* açılış ekranı */
+.splash{position:fixed;inset:0;z-index:300;background:rgba(15,25,45,.72);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:18px;transition:opacity .4s}
+.splash.out{opacity:0;pointer-events:none}
+.splash-card{background:#fff;border-radius:28px;max-width:860px;width:100%;padding:34px 28px 30px;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.45);border-top:12px solid;border-image:linear-gradient(90deg,#43b649,#ffc928,#ff7a2f,#e53935,#1e88e5) 1;animation:pop .6s cubic-bezier(.2,1.4,.4,1)}
+.splash-logos{display:flex;justify-content:center;align-items:center;gap:46px;flex-wrap:wrap;margin-bottom:18px}
+.splash-logos .logo-slot{height:150px}
+.splash .school{font-size:28px;font-weight:900;color:var(--navy);line-height:1.25;letter-spacing:.5px}
+.splash-title{font-size:46px;font-weight:900;color:#e53935;margin-top:12px}
+.splash-sub{font-size:19px;color:var(--muted);margin:4px 0 22px}
+.splash-go{background:linear-gradient(135deg,#43b649,#2e8b34);box-shadow:0 6px 0 #1f6324;font-size:26px;padding:16px 56px}
+@media(max-width:640px){.splash-logos .logo-slot{height:80px}.splash .school{font-size:18px}.splash-title{font-size:32px}}
+.brand-title h1{margin:0;font-size:22px;color:var(--navy);line-height:1.1}
+.brand-title small{color:var(--muted);font-size:13px}
+nav.main{display:flex;gap:6px;flex-wrap:wrap}
+nav.main button{background:#f1f5fa;color:var(--navy);padding:11px 15px;border-radius:12px;font-weight:600;font-size:15px;min-height:46px}
+nav.main button.on{background:var(--navy);color:#fff}
+nav.main button.icon{padding:11px 13px}
+body.player-mode nav.main,body.player-mode .brand-title small{display:none}
+body.player-mode #topbar{padding:6px 12px}
+body.player-mode .logo-slot{height:38px}
+body.player-mode .brand-title h1{font-size:17px}
+
+main{padding:16px;max-width:1800px;margin:0 auto}
+.screen{display:none;animation:fade .3s ease}
+.screen.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:16px;margin-bottom:16px}
+.card h2,.card h3{margin:0 0 10px;color:var(--navy)}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:900px){.grid2{grid-template-columns:1fr}}
+.btn{background:var(--navy);color:#fff;padding:12px 20px;border-radius:14px;font-weight:700;min-height:50px;box-shadow:0 4px 0 rgba(0,0,0,.18);transition:transform .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.18)}
+.btn.teal{background:var(--teal2)}.btn.red{background:var(--red)}.btn.gold{background:var(--gold)}.btn.green{background:var(--ok)}
+.btn.ghost{background:#eef2f7;color:var(--navy);box-shadow:none}
+.btn.big{font-size:22px;padding:16px 30px;min-height:64px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.pill{display:inline-block;padding:4px 12px;border-radius:999px;background:#e8f7f5;color:var(--teal2);font-weight:700;font-size:14px}
+
+/* segmented + switches */
+.seg{display:inline-flex;background:#eef2f7;border-radius:14px;padding:4px;gap:4px;flex-wrap:wrap}
+.seg button{background:transparent;color:var(--navy);padding:10px 14px;border-radius:10px;font-weight:700;min-height:46px;font-size:15px}
+.seg button.on{background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.12);color:var(--red)}
+.sw{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:15px;cursor:pointer;user-select:none;min-height:46px;padding:0 4px}
+.sw input{display:none}
+.sw span{width:50px;height:28px;border-radius:99px;background:#c9d2de;position:relative;transition:.2s;flex:none}
+.sw span::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.sw input:checked+span{background:var(--teal)}
+.sw input:checked+span::after{left:25px}
+.sw input:disabled+span{opacity:.4}
+
+/* ---------- caliper ---------- */
+.caliper{position:relative}
+.cal-main{position:relative;background:linear-gradient(180deg,#fffdf7,#f3f7fc);border-radius:14px;border:1px solid var(--line);overflow:hidden}
+.cal-svg{width:100%;height:auto;display:block;touch-action:none;user-select:none}
+.slider-g{cursor:grab}
+.caliper.locked .slider-g{cursor:default}
+.readout{position:absolute;right:14px;bottom:12px;background:#101a2e;color:#5ff7d2;font-family:"Consolas","Courier New",monospace;font-size:30px;font-weight:700;padding:6px 16px;border-radius:10px;box-shadow:inset 0 0 0 2px #2a3c5c,0 4px 10px rgba(0,0,0,.2);letter-spacing:1px}
+.readout small{font-size:16px;color:#9fb3cf;margin-left:4px}
+.cal-zoom{margin-top:10px;border-radius:14px;border:3px solid #1e88e5;overflow:hidden;background:#fbfdff;position:relative}
+.zoom-bar{display:flex;align-items:center;gap:8px;background:linear-gradient(90deg,#1e88e5,#1565c0);color:#fff;padding:6px 10px;font-weight:700;font-size:15px}
+.zoom-bar .sp{flex:1}
+.zoom-bar button{background:rgba(255,255,255,.15);color:#fff;width:40px;height:36px;border-radius:9px;font-size:20px;font-weight:800}
+.zoom-svg{width:100%;aspect-ratio:3/1;display:block;touch-action:none;cursor:ew-resize}
+.fine{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px}
+.fine button{background:var(--navy2);color:#fff;font-weight:800;font-size:18px;min-width:84px;min-height:54px;border-radius:14px;padding:0 14px;box-shadow:0 4px 0 #0e1830}
+.fine button.alt{background:var(--teal2);box-shadow:0 4px 0 #075a53}
+.fine button:active{transform:translateY(3px);box-shadow:none}
+.fine button:disabled{opacity:.35}
+
+/* guide */
+.steps{display:flex;flex-direction:column;gap:10px}
+.step{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:#f6f8fb;border-left:6px solid #ccd}
+.step b.n{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:16px}
+.step.s1{border-color:#f08a00}.step.s1 b.n{background:#f08a00}
+.step.s2{border-color:#e30613}.step.s2 b.n{background:#e30613}
+.step.s3{border-color:#1a9d4b}.step.s3 b.n{background:#1a9d4b}
+.step.s4{border-color:var(--navy)}.step.s4 b.n{background:var(--navy)}
+.step .big{font-size:22px;font-weight:800}
+.note{font-size:14px;color:var(--muted);margin-top:8px}
+.formula{font-size:26px;font-weight:800;text-align:center;padding:12px;background:#101a2e;color:#fff;border-radius:12px;margin-top:10px}
+.formula .o{color:#ffb347}.formula .g{color:#5ff78e}.formula .t{color:#5ff7d2}
+
+/* task */
+.task-q{font-size:20px;font-weight:700;margin-bottom:10px}
+.answer-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.answer-row input{font-size:30px;font-weight:800;width:200px;padding:8px 12px;border-radius:12px;border:3px solid var(--line);text-align:right;font-family:Consolas,monospace}
+.answer-row input:focus{outline:none;border-color:var(--teal)}
+.keypad{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px;max-width:380px}
+.keypad button{min-height:56px;border-radius:12px;background:#eef2f7;color:var(--navy);font-size:24px;font-weight:800}
+.keypad button.k-ok{background:var(--ok);color:#fff;grid-row:span 2}
+.keypad button.k-del{background:#fde2e4;color:var(--bad)}
+.fb{margin-top:12px;padding:12px 14px;border-radius:12px;font-weight:600;line-height:1.45}
+.fb.ok{background:#e3f7ea;color:#0e6b31;border:2px solid #9be0b5}
+.fb.bad{background:#fdecee;color:#9b1626;border:2px solid #f3b2ba}
+.fb.info{background:#eef5ff;color:#1b3d78;border:2px solid #bcd3f5}
+.scorebar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.scorebar .pill{font-size:15px}
+
+/* home */
+.hero{background:linear-gradient(135deg,#fffaf0,#fff 45%,#f0f8ff);border-radius:24px;box-shadow:var(--sh);padding:26px;text-align:center;margin-bottom:18px;position:relative;overflow:hidden}
+.hero .hero-logos{display:flex;justify-content:center;align-items:center;gap:40px;flex-wrap:wrap;margin-bottom:10px}
+.hero .hero-logos .logo-slot{height:120px}
+.hero h2{font-size:52px;margin:6px 0 4px;color:#e53935;font-weight:900;position:relative}
+.hero h2 .rb{display:inline-block;animation:wig 2.4s ease-in-out infinite}
+@keyframes wig{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(12deg)}}
+.hero p,.hero .chips{position:relative}.student-go{position:relative;margin:14px 0 4px;background:linear-gradient(135deg,#ff9a5c,#e53935);box-shadow:0 6px 0 #a52a1f;font-size:24px}
+.chips{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.chip{padding:8px 16px;border-radius:999px;font-weight:800;font-size:16px;color:#fff}
+.chip.c1{background:#1e88e5}.chip.c2{background:#e53935}.chip.c3{background:#43b649}.chip.c4{background:#ff7a2f}
+.blob{position:absolute;border-radius:50%;opacity:.5;animation:float 7s ease-in-out infinite}
+.blob.b1{width:120px;height:120px;background:#ffd84a;left:-30px;top:20px}
+.blob.b2{width:80px;height:80px;background:#4fb0ff;right:40px;top:-20px;animation-delay:-2s}
+.blob.b3{width:60px;height:60px;background:#7ed67a;right:-10px;top:180px;animation-delay:-4s;border-radius:14px}
+.blob.b4{width:70px;height:70px;background:#ff9a5c;left:120px;top:150px;animation-delay:-1s;border-radius:16px}
+@keyframes float{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-14px) rotate(20deg)}}
+.hero p{margin:0;color:var(--muted);font-size:19px}
+.hero .motto{font-style:italic;color:var(--red);font-weight:700;margin-top:6px}
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+@media(max-width:1000px){.modes{grid-template-columns:1fr}}
+.mode{border-radius:22px;padding:24px;color:#fff;text-align:left;box-shadow:var(--sh);min-height:190px;display:flex;flex-direction:column;gap:8px;transition:transform .15s}
+.mode:hover{transform:translateY(-4px)}
+.mode .ic{font-size:46px}
+.mode h3{margin:0;font-size:26px}
+.mode p{margin:0;opacity:.92;font-size:16px}
+.m1{background:linear-gradient(135deg,#4fb0ff,#1565c0)}
+.m2{background:linear-gradient(135deg,#5fcf5a,#2e8b34)}
+.m3{background:linear-gradient(135deg,#ff9a5c,#e53935)}
+#homeCal{margin-top:18px}
+
+/* ---------- host / contest ---------- */
+.host-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.host-head h2{margin:0;color:var(--navy);font-size:28px;flex:1}
+.lobby{display:grid;grid-template-columns:minmax(300px,430px) 1fr;gap:18px}
+@media(max-width:1000px){.lobby{grid-template-columns:1fr}}
+.qrbox{background:#fff;border-radius:22px;box-shadow:var(--sh);padding:18px;text-align:center}
+.qrbox .qr{width:100%;max-width:380px;margin:0 auto;aspect-ratio:1;background:#fff}
+.qrbox .qr svg{width:100%;height:100%}
+.roomcode{font-size:64px;font-weight:900;letter-spacing:8px;color:var(--navy);font-family:Consolas,monospace;line-height:1}
+.joinurl{font-size:13px;word-break:break-all;color:var(--muted);background:#f4f6fa;padding:8px;border-radius:10px;margin-top:8px}
+.live{border-radius:12px;padding:10px 12px;font-weight:800;margin-bottom:12px;font-size:16px}
+.live.ok{background:#e3f7ea;color:#0e6b31}.live.wait{background:#fff7e0;color:#8a5a00}.live.bad{background:#fdecee;color:#9b1626;font-size:14px}
+.setupbox{text-align:left;background:#f4f8ff;border:2px dashed #1e88e5;border-radius:16px;padding:14px;font-size:15px}
+.setupbox h3{margin:0 0 6px;color:#1565c0}.setupbox ol{padding-left:20px;margin:8px 0}
+.setupbox input{flex:1;padding:10px;border-radius:10px;border:2px solid var(--line);min-width:0}
+.warnbox{background:#fff7e6;border:2px solid #ffd591;color:#7a4b00;border-radius:12px;padding:10px 12px;font-size:14px;margin-top:10px;text-align:left}
+.players{display:flex;flex-wrap:wrap;gap:10px;align-content:flex-start;min-height:160px}
+.pchip{background:#fff;border-radius:999px;padding:8px 16px 8px 8px;display:flex;align-items:center;gap:8px;font-weight:700;box-shadow:0 3px 10px rgba(0,0,0,.08);animation:pop .35s cubic-bezier(.2,1.6,.4,1);font-size:18px;cursor:pointer}
+.pchip .av{font-size:26px;width:40px;height:40px;border-radius:50%;background:#eef2f7;display:grid;place-items:center}
+.pchip .tag{font-size:11px;background:#eef2f7;color:var(--muted);padding:2px 6px;border-radius:6px}
+@keyframes pop{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}
+.bigcount{font-size:46px;font-weight:900;color:var(--teal2)}
+.qhead{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:10px}
+.qhead .qn{font-size:22px;font-weight:800;color:var(--navy);background:#fff;padding:8px 16px;border-radius:12px;box-shadow:var(--sh)}
+.qhead .qt{flex:1;font-size:24px;font-weight:800;text-align:center;color:var(--navy)}
+.ring{width:84px;height:84px;position:relative;flex:none}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:32px;font-weight:900;color:var(--navy)}
+.anscount{text-align:center;background:#fff;border-radius:14px;padding:6px 14px;box-shadow:var(--sh)}
+.anscount b{display:block;font-size:30px;color:var(--teal2)}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.opt{border-radius:16px;color:#fff;font-size:34px;font-weight:900;padding:14px 18px;display:flex;align-items:center;gap:16px;min-height:86px;position:relative;overflow:hidden;box-shadow:0 5px 0 rgba(0,0,0,.2)}
+.opt .shape{font-size:36px;width:50px;text-align:center;flex:none}
+.opt .cnt{margin-left:auto;font-size:22px;background:rgba(0,0,0,.25);padding:4px 12px;border-radius:10px}
+.opt .bar{position:absolute;left:0;bottom:0;height:6px;background:rgba(255,255,255,.7);transition:width .8s}
+.o0{background:var(--k1)}.o1{background:var(--k2)}.o2{background:var(--k3)}.o3{background:var(--k4)}
+.opt.dim{opacity:.28;filter:grayscale(.5)}
+.opt.correct{outline:6px solid #fff;box-shadow:0 0 0 10px var(--ok),0 8px 24px rgba(0,0,0,.25)}
+.opt.correct::after{content:"✔";position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:30px}
+.opt.correct .cnt{margin-right:44px}
+.board{max-width:900px;margin:0 auto}
+.brow{display:flex;align-items:center;gap:12px;background:#fff;border-radius:14px;padding:10px 16px;margin-bottom:8px;box-shadow:var(--sh);font-size:22px;font-weight:700;animation:slidein .45s ease both}
+.brow .rk{width:44px;height:44px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:900;flex:none}
+.brow:nth-child(1) .rk{background:#d4a017}.brow:nth-child(2) .rk{background:#9aa5b1}.brow:nth-child(3) .rk{background:#b8733d}
+.brow .nm{flex:1}
+.brow .mv{font-size:16px;width:46px;text-align:center}
+.brow .sc{font-family:Consolas,monospace;font-size:26px;color:var(--navy)}
+@keyframes slidein{from{transform:translateX(-40px);opacity:0}to{transform:none;opacity:1}}
+.podium{display:flex;justify-content:center;align-items:flex-end;gap:14px;margin:20px 0}
+.pod{width:200px;text-align:center}
+.pod .av{font-size:60px}
+.pod .nm{font-size:22px;font-weight:800;color:var(--navy)}
+.pod .blk{border-radius:16px 16px 0 0;color:#fff;font-size:54px;font-weight:900;display:flex;flex-direction:column;justify-content:flex-start;padding-top:12px;animation:rise 1s ease both}
+.pod .blk small{font-size:18px;font-weight:700;opacity:.9}
+.pod.p1 .blk{height:240px;background:linear-gradient(#f5c542,#c99600)}
+.pod.p2 .blk{height:180px;background:linear-gradient(#c9d2dc,#8d99a6);animation-delay:.3s}
+.pod.p3 .blk{height:140px;background:linear-gradient(#e0995b,#a85e25);animation-delay:.6s}
+@keyframes rise{from{transform:scaleY(0);transform-origin:bottom}to{transform:scaleY(1);transform-origin:bottom}}
+.dist{display:flex;gap:10px;align-items:flex-end;height:120px;justify-content:center}
+table.res{width:100%;border-collapse:collapse;font-size:16px}
+table.res th,table.res td{padding:8px;border-bottom:1px solid var(--line);text-align:left}
+table.res th{color:var(--muted);font-size:13px;text-transform:uppercase}
+.setup-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.setup-grid label.f{display:block;font-weight:700;color:var(--navy);margin-bottom:6px}
+
+/* ---------- player client ---------- */
+.pc{min-height:100%;display:flex;flex-direction:column;background:linear-gradient(160deg,#1b2a4a,#24406e);color:#fff;font-size:17px;position:relative}
+.pc .pc-top{display:flex;align-items:center;gap:8px;padding:10px 12px;background:rgba(0,0,0,.18);font-weight:700;font-size:15px}
+.pc .pc-top .sp{flex:1}
+.pc .pc-body{flex:1;display:flex;flex-direction:column;padding:14px;gap:12px;justify-content:center}
+.pc h3{margin:0;text-align:center;font-size:24px}
+.pc input{width:100%;padding:14px;border-radius:12px;border:none;font-size:20px;font-weight:700;text-align:center;color:var(--ink)}
+.pc input.code{letter-spacing:6px;text-transform:uppercase;font-family:Consolas,monospace;font-size:26px}
+.pc .avs{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.pc .avs button{font-size:26px;background:rgba(255,255,255,.12);border-radius:12px;aspect-ratio:1}
+.pc .avs button.on{background:#fff;box-shadow:0 0 0 3px var(--teal)}
+.pc .go{background:var(--teal);color:#fff;font-weight:900;font-size:22px;padding:16px;border-radius:14px;box-shadow:0 5px 0 #0b6b62}
+.pc .go:active{transform:translateY(3px);box-shadow:none}
+.pc .status{text-align:center;font-size:14px;opacity:.85;min-height:20px}
+.pc .center{text-align:center}
+.pc .bigemoji{font-size:80px;text-align:center;animation:pop .5s}
+.pc .pgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:1;min-height:260px}
+.pc .pbtn{border-radius:16px;color:#fff;font-weight:900;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-shadow:0 6px 0 rgba(0,0,0,.25);font-size:20px}
+.pc .pbtn .shape{font-size:44px}
+.pc .pbtn:active{transform:translateY(4px);box-shadow:none}
+.pc .tbar{height:10px;border-radius:9px;background:rgba(255,255,255,.2);overflow:hidden}
+.pc .tbar i{display:block;height:100%;background:var(--teal);width:100%}
+.pc.res-ok{background:linear-gradient(160deg,#1a9d4b,#0d6b30)}
+.pc.res-bad{background:linear-gradient(160deg,#d42a3a,#8f1220)}
+.pc .score{font-size:40px;font-weight:900;text-align:center}
+.pc .mini-cal{background:#fff;border-radius:12px;padding:4px}
+.pc .mini-cal .readout{display:none}
+.pc .mini-cal .cal-zoom{margin-top:4px}
+.pc .mini-cal .zoom-bar{font-size:12px;padding:3px 6px}
+.pc .mini-cal .zoom-bar button{width:32px;height:28px;font-size:16px}
+.pc .dice{background:rgba(255,255,255,.18);color:#fff;border-radius:10px;padding:0 12px;font-size:22px}
+#scr-player{max-width:560px;margin:0 auto}
+.compact .cal-svg{max-height:34vh}
+.compact .zoom-svg{aspect-ratio:auto;height:22vh}
+.compact .opt{min-height:70px;font-size:30px;padding:10px 16px}
+body.player-mode main{padding:0}
+body.player-mode #scr-player .pc{min-height:calc(100vh - 56px)}
+
+/* phone simulator window */
+.phone-win{position:fixed;z-index:80;width:300px;filter:drop-shadow(0 18px 30px rgba(0,0,0,.35))}
+.phone-win .ph-head{background:#111;color:#fff;font-size:13px;font-weight:700;padding:6px 10px;border-radius:14px 14px 0 0;display:flex;align-items:center;gap:8px;cursor:move;touch-action:none}
+.phone-win .ph-head .sp{flex:1}
+.phone-win .ph-head button{background:#333;color:#fff;border-radius:8px;width:30px;height:26px}
+.phone-frame{background:#111;padding:8px 10px 14px;border-radius:0 0 34px 34px}
+.phone-screen{height:min(540px,calc(100vh - 140px));border-radius:24px;overflow:auto;background:#000;position:relative}
+.phone-screen .pc{min-height:100%}
+.phone-win.min .phone-frame{display:none}
+
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(10,18,35,.55);z-index:100;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal .box{background:#fff;border-radius:22px;max-width:860px;width:100%;max-height:92vh;overflow:auto;padding:22px;box-shadow:0 30px 60px rgba(0,0,0,.3)}
+.modal h2{margin-top:0;color:var(--navy)}
+.fset{border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+.fset legend{font-weight:800;color:var(--navy);padding:0 6px}
+.fset label{display:block;font-weight:600;margin:8px 0 4px;font-size:15px}
+.fset input[type=text],.fset input[type=url],.fset select{width:100%;padding:10px 12px;border:2px solid var(--line);border-radius:10px}
+.logo-prev{height:60px;display:flex;align-items:center;background:#f6f8fb;border-radius:10px;padding:6px;margin:6px 0}
+.logo-prev img,.logo-prev svg{height:100%;width:auto}
+pre.code{background:#0f172a;color:#c7f9e8;padding:12px;border-radius:10px;overflow:auto;font-size:13px}
+details summary{cursor:pointer;font-weight:700;color:var(--navy)}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:200}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:12px 20px;border-radius:12px;z-index:150;font-weight:700;box-shadow:var(--sh);animation:fade .3s}
+@media(max-width:640px){
+  body{font-size:16px}
+  main{padding:10px}
+  .brand-title h1{font-size:18px}
+  .logo-slot{height:40px}
+  .hero h2{font-size:28px}
+  .hero .hero-logos .logo-slot{height:80px}
+  .readout{font-size:20px;padding:4px 10px}
+  .opt{font-size:24px;min-height:70px}
+  .roomcode{font-size:46px}
+  .fine button{min-width:64px;font-size:16px}
+}
+</style>
+</head>
+<body>
+<!-- Shared SVG gradients (kept rendered at 0×0 so references work in every browser) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="gSteel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f4f6f9"/><stop offset=".18" stop-color="#d7dde5"/><stop offset=".5" stop-color="#eef1f5"/><stop offset=".82" stop-color="#c3cbd6"/><stop offset="1" stop-color="#9aa5b3"/>
+    </linearGradient>
+    <linearGradient id="gSteelV" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#b9c2ce"/><stop offset=".45" stop-color="#eef1f5"/><stop offset="1" stop-color="#a8b2bf"/>
+    </linearGradient>
+    <linearGradient id="gBody" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e9edf2"/><stop offset=".5" stop-color="#c9d1db"/><stop offset="1" stop-color="#aab4c1"/>
+    </linearGradient>
+    <linearGradient id="gBlue" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2f6fd0"/><stop offset="1" stop-color="#173f86"/>
+    </linearGradient>
+    <linearGradient id="gShine" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="gWood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6e6"/><stop offset=".5" stop-color="#f8e4c2"/><stop offset="1" stop-color="#efd3a3"/></linearGradient>
+    <linearGradient id="gYel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffd84a"/><stop offset=".5" stop-color="#ffe27a"/><stop offset="1" stop-color="#ffc21f"/></linearGradient>
+    <linearGradient id="gYelP" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff2a0"/><stop offset="1" stop-color="#ffd83d"/></linearGradient>
+    <linearGradient id="gRed" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff6b5f"/><stop offset="1" stop-color="#d62828"/></linearGradient>
+    <linearGradient id="gOrg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff9a5c"/><stop offset=".5" stop-color="#ff7a3d"/><stop offset="1" stop-color="#f0561f"/></linearGradient>
+    <linearGradient id="gBlueB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4fb0ff"/><stop offset=".5" stop-color="#1e88e5"/><stop offset="1" stop-color="#1565c0"/></linearGradient>
+    <linearGradient id="gRod" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7ed67a"/><stop offset="1" stop-color="#2e8b34"/></linearGradient>
+    <linearGradient id="gCyl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".28"/><stop offset=".35" stop-color="#fff" stop-opacity=".38"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".32"/></linearGradient>
+    <pattern id="hatch" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="14" stroke="rgba(0,0,0,.22)" stroke-width="4"/></pattern>
+  </defs>
+</svg>
+
+<!-- Açılış ekranı -->
+<div id="splash" class="splash">
+  <div class="splash-card">
+    <div class="splash-logos"><div class="logo-slot" data-logo="1"></div><div class="logo-slot" data-logo="2"></div></div>
+    <div class="school" data-bind="school"></div>
+    <div class="splash-title">📏 <span data-bind="title">Kumpas Eğitimi</span></div>
+    <div class="splash-sub">Dış çap · İç çap · Derinlik — ölç, oku, yarış!</div>
+    <button class="btn big splash-go" id="splashGo">Başla ▶</button>
+  </div>
+</div>
+
+<header id="topbar">
+  <div class="brand-ic">📏</div>
+  <div class="brand-title"><h1 data-bind="title">Kumpas Eğitimi</h1><small data-bind="subtitle"></small></div>
+  <nav class="main">
+    <button data-go="home" class="on">🏠 Ana Sayfa</button>
+    <button data-go="practice">🖐️ Öğren & Tekrar</button>
+    <button data-go="host">🏆 Sınıf Yarışması</button>
+    <button class="icon" id="btnSound" title="Ses">🔊</button>
+    <button class="icon" id="btnFull" title="Tam ekran">⛶</button>
+    <button class="icon" id="btnSettings" title="Öğretmen paneli / Ayarlar">⚙️</button>
+  </nav>
+</header>
+
+<main>
+  <!-- HOME -->
+  <section id="scr-home" class="screen active">
+    <div class="hero">
+      <i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="blob b4"></i>
+      <h2><span class="rb">📏</span> <span data-bind="title">Kumpas Eğitimi</span></h2>
+      <p>Ölç 📐 · Oku 🔍 · Yarış 🏆 — <b>dış çap</b>, <b>iç çap</b> ve <b>derinlik</b> ölçmeyi eğlenerek öğren!</p>
+      <button class="btn big student-go" id="studentGo">📱 Öğrenciyim – kodla yarışmaya katıl</button>
+      <div class="chips"><span class="chip c1">🟦 Dış çap</span><span class="chip c2">⭕ İç çap</span><span class="chip c3">⬇️ Derinlik</span><span class="chip c4">🎯 0,1 · 0,05 · 0,02 mm</span></div>
+      <div id="homeCal"></div>
+    </div>
+    <div class="modes">
+      <button class="mode m1" data-go="practice" data-tab="free"><span class="ic">🖐️</span><h3>Serbest Öğrenme</h3><p>Kumpas sürgüsünü parmağınla kaydır, 1/10 – 1/20 – 1/50 hassasiyetleri keşfet, adım adım okuma rehberini aç.</p></button>
+      <button class="mode m2" data-go="practice" data-tab="read"><span class="ic">🔁</span><h3>Alıştırma & Tekrar</h3><p>Rastgele ölçüleri oku veya istenen ölçüyü kumpasta ayarla. Hata yaparsan nerede yanıldığını gösterir.</p></button>
+      <button class="mode m3" data-go="host"><span class="ic">🏆</span><h3>Sınıf Yarışması</h3><p>QR kod ile katıl, telefonundan cevapla! Hız + doğruluk puanı ve canlı sıralama.</p></button>
+    </div>
+  </section>
+
+  <!-- PRACTICE -->
+  <section id="scr-practice" class="screen">
+    <div class="card row" style="justify-content:space-between">
+      <div class="seg" id="pTabs">
+        <button data-tab="free" class="on">🖐️ Serbest</button>
+        <button data-tab="read">📖 Ölçüyü Oku</button>
+        <button data-tab="set">🎯 Ölçüyü Ayarla</button>
+      </div>
+      <div class="seg" id="pRes">
+        <button data-res="0.1" class="on">1/10 · 0,1 mm</button>
+        <button data-res="0.05">1/20 · 0,05 mm</button>
+        <button data-res="0.02">1/50 · 0,02 mm</button>
+      </div>
+      <div class="seg" id="pType">
+        <button data-mt="none" class="on">✋ Parçasız</button>
+        <button data-mt="outer">🟦 Dış çap</button>
+        <button data-mt="inner">⭕ İç çap</button>
+        <button data-mt="depth">⬇️ Derinlik</button>
+      </div>
+      <div class="row" style="gap:4px">
+        <label class="sw"><input type="checkbox" id="tReadout" checked><span></span>Okumayı göster</label>
+        <label class="sw"><input type="checkbox" id="tGuide"><span></span>Adım adım rehber</label>
+      </div>
+    </div>
+    <div class="card">
+      <div id="pCal"></div>
+      <div class="fine" id="pFine">
+        <button data-d="-mm">◀◀ 1 mm</button>
+        <button data-d="-r" class="alt">◀ <span class="rl">0,1</span></button>
+        <button data-d="+r" class="alt"><span class="rl">0,1</span> ▶</button>
+        <button data-d="+mm">1 mm ▶▶</button>
+        <button data-d="zero" style="background:#6b7487;box-shadow:0 4px 0 #3c4352">⟲ Sıfır</button>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="card" id="pGuide"></div>
+      <div class="card" id="pTask"></div>
+    </div>
+  </section>
+
+  <!-- HOST / CONTEST -->
+  <section id="scr-host" class="screen"></section>
+
+  <!-- PLAYER (phone) -->
+  <section id="scr-player" class="screen"></section>
+</main>
+
+<!-- Settings / teacher panel -->
+<div class="modal hidden" id="settings">
+  <div class="box">
+    <div class="row" style="justify-content:space-between"><h2>⚙️ Öğretmen Paneli</h2><button class="btn ghost" data-close>✕ Kapat</button></div>
+    <fieldset class="fset"><legend>Başlık</legend>
+      <label>Uygulama başlığı</label><input type="text" id="sTitle">
+      <label>Üst menüde alt başlık (isteğe bağlı)</label><input type="text" id="sSub">
+      <label>Açılış ekranındaki okul adı</label><input type="text" id="sSchool">
+    </fieldset>
+    <div class="grid2">
+      <fieldset class="fset"><legend>Açılış logosu 1 (Harezmi)</legend>
+        <select id="sL1mode"><option value="img">Orijinal görsel</option><option value="badge">SVG rozet (ölçeklenebilir)</option><option value="custom">Yüklediğim görsel</option><option value="hide">Gizle</option></select>
+        <label>Kendi logonu yükle (PNG/JPG/SVG)</label><input type="file" id="sL1file" accept="image/*">
+        <div class="logo-prev" data-logo="1"></div>
+      </fieldset>
+      <fieldset class="fset"><legend>Açılış logosu 2 (PAGEV)</legend>
+        <select id="sL2mode"><option value="img">Orijinal görsel</option><option value="badge">SVG rozet (ölçeklenebilir)</option><option value="custom">Yüklediğim görsel</option><option value="hide">Gizle</option></select>
+        <label>Kendi logonu yükle (PNG/JPG/SVG)</label><input type="file" id="sL2file" accept="image/*">
+        <div class="logo-prev" data-logo="2"></div>
+      </fieldset>
+    </div>
+    <fieldset class="fset"><legend>Yarışma – katılım ayarları</legend>
+      <label>Katılım adresi – bu sayfanın internet adresi (program zaten internetten açıldıysa boş bırakın)</label>
+      <input type="url" id="sJoin" placeholder="https://okulum.example/kumpas.html">
+      <label>İnternet yarışma sunucusu (boş bırakın = otomatik, ücretsiz sunucu)</label>
+      <input type="url" id="sMq" placeholder="otomatik (HiveMQ / EMQX / Mosquitto)">
+      <details style="margin-top:10px"><summary>Öğrenciler kendi telefonlarından nasıl katılır?</summary>
+        <ol class="note">
+          <li><b>Bir kez yapılır:</b> Bu HTML dosyasını internette yayınlayın. En kolayı: dosyanın adını <b>index.html</b> yapıp bir klasöre koyun ve klasörü <b>app.netlify.com/drop</b> sayfasına sürükleyin (ücretsiz). GitHub Pages veya okul web sitesi de olur.</li>
+          <li>Verilen adresi yukarıdaki “Katılım adresi” kutusuna yazın — <i>ya da</i> programı tahtada doğrudan o adresten açın (o zaman hiçbir ayar gerekmez).</li>
+          <li>Yarışma odası açılınca tahta otomatik olarak ücretsiz internet sunucusuna bağlanır (🟢). Öğrenciler QR kodu okutur, adını yazar, katılır. Telefonlar okul Wi-Fi'si veya mobil veriyle bağlanabilir.</li>
+        </ol>
+        <p class="note">Not: Ücretsiz sunucular herkese açıktır; öğrencilerin yalnızca ad veya takma ad kullanması önerilir. Okulun kendi MQTT (WebSocket) sunucusu varsa adresini yukarıya yazabilirsiniz.</p>
+      </details>
+    </fieldset>
+    <div class="row" style="justify-content:flex-end">
+      <button class="btn ghost" id="sReset">Varsayılanlara dön</button>
+      <button class="btn teal" data-close>Kaydet & Kapat</button>
+    </div>
+  </div>
+</div>
+
+<canvas id="confetti"></canvas>
+
+<script>
+"use strict";
+/* =====================================================================
+   0. Yardımcılar
+   ===================================================================== */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rid = (n = 8) => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => (b % 36).toString(36)).join('');
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+function sessionGet(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
+function sessionSet(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }
+function toast(msg, ms = 2200) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), ms); }
+
+/* Hassasiyet modları:  aralık (mm) = g − çözünürlük  →  1/10: 0,9 mm (9/10) · 1/20: 1,95 mm (39/20) · 1/50: 0,98 mm (49/50) */
+const RES = {
+  '0.1':  { key: '0.1',  res: 0.1,  per: 10, g: 1, n: 10, dec: 1, label: '1/10' },
+  '0.05': { key: '0.05', res: 0.05, per: 20, g: 2, n: 20, dec: 2, label: '1/20' },
+  '0.02': { key: '0.02', res: 0.02, per: 50, g: 1, n: 50, dec: 2, label: '1/50' }
+};
+const fmtU = (units, m) => (units / m.per).toFixed(m.dec).replace('.', ',');
+const fmtN = (x, d) => x.toFixed(d).replace('.', ',');
+
+/* =====================================================================
+   1. Ses (WebAudio – dosyasız)
+   ===================================================================== */
+const Sound = {
+  on: store.get('kumpas-sound', true), ctx: null, last: 0,
+  init() { if (!this.ctx) { try { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } },
+  beep(f = 600, d = .08, type = 'sine', v = .08, delay = 0) {
+    if (!this.on) return; this.init(); if (!this.ctx) return;
+    const t = this.ctx.currentTime + delay, o = this.ctx.createOscillator(), g = this.ctx.createGain();
+    o.type = type; o.frequency.value = f; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+    o.connect(g).connect(this.ctx.destination); o.start(t); o.stop(t + d + .02);
+  },
+  tick() { const n = performance.now(); if (n - this.last < 35) return; this.last = n; this.beep(1800, .02, 'square', .015); },
+  ok() { this.beep(660, .12, 'triangle', .12); this.beep(990, .18, 'triangle', .12, .1); },
+  bad() { this.beep(220, .25, 'sawtooth', .06); },
+  join() { this.beep(880, .08, 'sine', .08); this.beep(1320, .1, 'sine', .06, .07); },
+  fanfare() { [523, 659, 784, 1047].forEach((f, i) => this.beep(f, .25, 'triangle', .1, i * .14)); },
+  count() { this.beep(1000, .05, 'square', .03); }
+};
+
+/* =====================================================================
+   2. QR Kod üretici (bayt modu, Reed–Solomon, maske seçimi) – harici kütüphane yok
+   ===================================================================== */
+const QR = (() => {
+  const ECC = {
+    L: [-1,7,10,15,20,26,18,20,24,30,18,20,24,26,30,22,24,28,30,28,28,28,28,30,30,26,28,30,30,30,30,30,30,30,30,30,30,30,30,30,30],
+    M: [-1,10,16,26,18,24,16,18,22,22,26,30,22,22,24,24,28,28,26,26,26,26,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28]
+  };
+  const BLK = {
+    L: [-1,1,1,1,1,1,2,2,2,2,4,4,4,4,4,6,6,6,6,7,8,8,9,9,10,12,12,12,13,14,15,16,17,18,19,19,20,21,22,24,25],
+    M: [-1,1,1,1,2,2,4,4,4,5,5,5,8,9,9,10,10,11,13,14,16,17,17,18,20,21,23,25,26,28,29,31,33,35,37,38,40,43,45,47,49]
+  };
+  const FMT = { L: 1, M: 0 };
+  const bit = (x, i) => ((x >>> i) & 1) !== 0;
+  function rawMods(v) { let r = (16 * v + 128) * v + 64; if (v >= 2) { const n = Math.floor(v / 7) + 2; r -= (25 * n - 10) * n - 55; if (v >= 7) r -= 36; } return r; }
+  const dataCw = (v, e) => Math.floor(rawMods(v) / 8) - ECC[e][v] * BLK[e][v];
+  function gfMul(x, y) { let z = 0; for (let i = 7; i >= 0; i--) { z = (z << 1) ^ ((z >>> 7) * 0x11D); z ^= ((y >>> i) & 1) * x; } return z; }
+  function rsDivisor(deg) { const r = new Array(deg).fill(0); r[deg - 1] = 1; let root = 1;
+    for (let i = 0; i < deg; i++) { for (let j = 0; j < r.length; j++) { r[j] = gfMul(r[j], root); if (j + 1 < r.length) r[j] ^= r[j + 1]; } root = gfMul(root, 2); } return r; }
+  function rsRem(data, div) { const r = div.map(() => 0);
+    for (const b of data) { const f = b ^ r.shift(); r.push(0); div.forEach((c, i) => r[i] ^= gfMul(c, f)); } return r; }
+  function alignPos(ver) { if (ver === 1) return []; const n = Math.floor(ver / 7) + 2; const size = ver * 4 + 17;
+    const step = Math.floor((ver * 8 + n * 3 + 5) / (n * 4 - 4)) * 2; const res = [6];
+    for (let pos = size - 7; res.length < n; pos -= step) res.splice(1, 0, pos); return res; }
+
+  function encode(text, ecl = 'M') {
+    const bytes = Array.from(new TextEncoder().encode(text));
+    let ver, cap;
+    for (ver = 1; ver <= 40; ver++) { cap = dataCw(ver, ecl) * 8; if (4 + (ver < 10 ? 8 : 16) + bytes.length * 8 <= cap) break; }
+    if (ver > 40) throw new Error('QR: metin çok uzun');
+    const bb = []; const app = (val, len) => { for (let i = len - 1; i >= 0; i--) bb.push((val >>> i) & 1); };
+    app(4, 4); app(bytes.length, ver < 10 ? 8 : 16); bytes.forEach(b => app(b, 8));
+    app(0, Math.min(4, cap - bb.length)); app(0, (8 - bb.length % 8) % 8);
+    for (let p = 0xEC; bb.length < cap; p ^= 0xEC ^ 0x11) app(p, 8);
+    const data = []; for (let i = 0; i < bb.length; i += 8) { let x = 0; for (let j = 0; j < 8; j++) x = (x << 1) | bb[i + j]; data.push(x); }
+    // bloklara böl + hata düzeltme + harmanla
+    const nb = BLK[ecl][ver], eb = ECC[ecl][ver], raw = Math.floor(rawMods(ver) / 8);
+    const nShort = nb - raw % nb, shortLen = Math.floor(raw / nb), div = rsDivisor(eb), blocks = [];
+    for (let i = 0, k = 0; i < nb; i++) { const dat = data.slice(k, k + shortLen - eb + (i < nShort ? 0 : 1)); k += dat.length;
+      const ec = rsRem(dat, div); if (i < nShort) dat.push(0); blocks.push(dat.concat(ec)); }
+    const all = [];
+    for (let i = 0; i < blocks[0].length; i++) blocks.forEach((b, j) => { if (i !== shortLen - eb || j >= nShort) all.push(b[i]); });
+
+    const size = ver * 4 + 17;
+    const M = Array.from({ length: size }, () => Array(size).fill(false));
+    const F = Array.from({ length: size }, () => Array(size).fill(false));
+    const set = (x, y, d) => { M[y][x] = d; F[y][x] = true; };
+    for (let i = 0; i < size; i++) { set(6, i, i % 2 === 0); set(i, 6, i % 2 === 0); }
+    const finder = (cx, cy) => { for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) {
+      const d = Math.max(Math.abs(dx), Math.abs(dy)), x = cx + dx, y = cy + dy;
+      if (x >= 0 && x < size && y >= 0 && y < size) set(x, y, d !== 2 && d !== 4); } };
+    finder(3, 3); finder(size - 4, 3); finder(3, size - 4);
+    const ap = alignPos(ver), na = ap.length;
+    for (let i = 0; i < na; i++) for (let j = 0; j < na; j++) {
+      if ((i === 0 && j === 0) || (i === 0 && j === na - 1) || (i === na - 1 && j === 0)) continue;
+      for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) set(ap[i] + dx, ap[j] + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
+    }
+    const drawFormat = mask => {
+      const d = FMT[ecl] << 3 | mask; let rem = d; for (let i = 0; i < 10; i++) rem = (rem << 1) ^ ((rem >>> 9) * 0x537);
+      const bits = (d << 10 | rem) ^ 0x5412;
+      for (let i = 0; i <= 5; i++) set(8, i, bit(bits, i));
+      set(8, 7, bit(bits, 6)); set(8, 8, bit(bits, 7)); set(7, 8, bit(bits, 8));
+      for (let i = 9; i < 15; i++) set(14 - i, 8, bit(bits, i));
+      for (let i = 0; i < 8; i++) set(size - 1 - i, 8, bit(bits, i));
+      for (let i = 8; i < 15; i++) set(8, size - 15 + i, bit(bits, i));
+      set(8, size - 8, true);
+    };
+    drawFormat(0);
+    if (ver >= 7) { let rem = ver; for (let i = 0; i < 12; i++) rem = (rem << 1) ^ ((rem >>> 11) * 0x1F25);
+      const bits = ver << 12 | rem;
+      for (let i = 0; i < 18; i++) { const c = bit(bits, i), a = size - 11 + i % 3, b = Math.floor(i / 3); set(a, b, c); set(b, a, c); } }
+    // veri modülleri (zikzak)
+    let idx = 0;
+    for (let right = size - 1; right >= 1; right -= 2) {
+      if (right === 6) right = 5;
+      for (let vert = 0; vert < size; vert++) for (let j = 0; j < 2; j++) {
+        const x = right - j, up = ((right + 1) & 2) === 0, y = up ? size - 1 - vert : vert;
+        if (!F[y][x] && idx < all.length * 8) { M[y][x] = bit(all[idx >>> 3], 7 - (idx & 7)); idx++; }
+      }
+    }
+    const applyMask = mk => { for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+      let inv; switch (mk) {
+        case 0: inv = (x + y) % 2 === 0; break; case 1: inv = y % 2 === 0; break; case 2: inv = x % 3 === 0; break;
+        case 3: inv = (x + y) % 3 === 0; break; case 4: inv = (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0; break;
+        case 5: inv = x * y % 2 + x * y % 3 === 0; break; case 6: inv = (x * y % 2 + x * y % 3) % 2 === 0; break;
+        default: inv = ((x + y) % 2 + x * y % 3) % 2 === 0; }
+      if (!F[y][x] && inv) M[y][x] = !M[y][x]; } };
+    const penalty = () => { let p = 0, dark = 0;
+      for (let y = 0; y < size; y++) { let rx = 1, ry = 1;
+        for (let x = 0; x < size; x++) { if (M[y][x]) dark++;
+          if (x > 0) { if (M[y][x] === M[y][x - 1]) { rx++; if (rx === 5) p += 3; else if (rx > 5) p++; } else rx = 1; }
+          if (x > 0) { if (M[x][y] === M[x - 1][y]) { ry++; if (ry === 5) p += 3; else if (ry > 5) p++; } else ry = 1; } } }
+      for (let y = 0; y < size - 1; y++) for (let x = 0; x < size - 1; x++) { const c = M[y][x]; if (c === M[y][x + 1] && c === M[y + 1][x] && c === M[y + 1][x + 1]) p += 3; }
+      const tot = size * size; p += (Math.ceil(Math.abs(dark * 20 - tot * 10) / tot) - 1) * 10; return p; };
+    let best = 0, bestP = Infinity;
+    for (let mk = 0; mk < 8; mk++) { applyMask(mk); drawFormat(mk); const p = penalty(); if (p < bestP) { bestP = p; best = mk; } applyMask(mk); }
+    applyMask(best); drawFormat(best);
+    return { size, modules: M, version: ver };
+  }
+  function svg(text, ecl = 'M') {
+    const q = encode(text, ecl), b = 4, n = q.size + b * 2; let d = '';
+    for (let y = 0; y < q.size; y++) for (let x = 0; x < q.size; x++) if (q.modules[y][x]) d += `M${x + b} ${y + b}h1v1h-1z`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges"><rect width="${n}" height="${n}" fill="#fff"/><path d="${d}" fill="#0b1324"/></svg>`;
+  }
+  return { encode, svg };
+})();
+
+/* =====================================================================
+   3. Mesaj yolu (Bus): aynı sayfa (simülatörler) + sekmeler arası (BroadcastChannel
+      + localStorage) + isteğe bağlı WebSocket rölesi (gerçek çoklu cihaz)
+   ===================================================================== */
+const PAGE_ID = rid(10);
+/* İnternet üzerinden canlı yarışma: ücretsiz, herkese açık MQTT sunucuları (WebSocket).
+   Tahta ve telefonlar aynı sunucuya bağlanır; QR kod hangi sunucunun kullanılacağını telefona iletir. */
+const BROKERS = [
+  { name: 'HiveMQ', url: 'wss://broker.hivemq.com:8884/mqtt' },
+  { name: 'EMQX', url: 'wss://broker.emqx.io:8084/mqtt' },
+  { name: 'Mosquitto', url: 'wss://test.mosquitto.org:8081/mqtt' }
+];
+const TOPIC = room => 'pagev-kumpas-egitimi/v2/' + room;
+class MqttWs {
+  constructor(url, onMsg, onState) {
+    this.url = url; this.onMsg = onMsg; this.onState = onState || (() => {}); this.subs = new Set(); this.pid = 1;
+    this.buf = new Uint8Array(0); this.ok = false; this.closed = false; this.queue = []; this.connect();
+  }
+  connect() {
+    if (this.closed) return; let ws;
+    try { ws = new WebSocket(this.url, 'mqtt'); } catch (e) { this.onState('down'); return this.retry(); }
+    this.ws = ws; ws.binaryType = 'arraybuffer'; this.buf = new Uint8Array(0);
+    ws.onopen = () => this.raw(0x10, [0, 4, 77, 81, 84, 84, 4, 2, 0, 40, ...this.str('kmp' + rid(12))]);
+    ws.onmessage = e => { if (e.data instanceof ArrayBuffer) this.feed(new Uint8Array(e.data)); };
+    ws.onclose = () => { const was = this.ok; this.ok = false; clearInterval(this.ping); this.onState(was ? 'lost' : 'down'); this.retry(); };
+    ws.onerror = () => {};
+  }
+  retry() { if (this.closed) return; clearTimeout(this.rt); this.rt = setTimeout(() => this.connect(), 2500); }
+  str(s) { const b = new TextEncoder().encode(s); return [b.length >> 8, b.length & 255, ...b]; }
+  raw(h, body) {
+    const len = []; let n = body.length;
+    do { let d = n % 128; n = Math.floor(n / 128); if (n > 0) d |= 128; len.push(d); } while (n > 0);
+    const a = new Uint8Array(1 + len.length + body.length); a[0] = h; a.set(len, 1); a.set(body, 1 + len.length);
+    try { this.ws.send(a); } catch (e) {}
+  }
+  feed(chunk) {
+    const b = new Uint8Array(this.buf.length + chunk.length); b.set(this.buf); b.set(chunk, this.buf.length); let i = 0;
+    for (;;) {
+      if (b.length - i < 2) break;
+      let mul = 1, len = 0, j = i + 1, byte, bad = false;
+      do { if (j >= b.length) { bad = true; break; } byte = b[j++]; len += (byte & 127) * mul; mul *= 128; } while (byte & 128);
+      if (bad || b.length < j + len) break;
+      this.packet(b[i], b.subarray(j, j + len)); i = j + len;
+    }
+    this.buf = b.slice(i);
+  }
+  packet(h, p) {
+    const t = h >> 4;
+    if (t === 2) {               // CONNACK
+      if (p[1] === 0) {
+        this.ok = true; this.subs.forEach(s => this.sub0(s));
+        clearInterval(this.ping); this.ping = setInterval(() => this.raw(0xC0, []), 20000);
+        this.queue.splice(0).forEach(([tp, s]) => this.publish(tp, s));
+        this.onState('up');
+      }
+    } else if (t === 3) {        // PUBLISH
+      const qos = (h >> 1) & 3, tl = (p[0] << 8) | p[1]; let o = 2 + tl; if (qos) o += 2;
+      const dec = new TextDecoder();
+      try { this.onMsg(dec.decode(p.subarray(2, 2 + tl)), dec.decode(p.subarray(o))); } catch (e) {}
+    }
+  }
+  sub0(t) { const id = (this.pid++ % 65535) + 1; this.raw(0x82, [id >> 8, id & 255, ...this.str(t), 0]); }
+  subscribe(t) { if (this.subs.has(t)) return; this.subs.add(t); if (this.ok) this.sub0(t); }
+  publish(t, s) {
+    if (!this.ok) { this.queue.push([t, s]); if (this.queue.length > 60) this.queue.shift(); return; }
+    this.raw(0x30, [...this.str(t), ...new TextEncoder().encode(s)]);
+  }
+  close() { this.closed = true; clearInterval(this.ping); clearTimeout(this.rt); try { this.ws.close(); } catch (e) {} }
+}
+const Net = {
+  hub: new Set(), seen: new Set(), bc: null, mq: null, bIdx: -1, custom: '', state: 'off', listeners: new Set(), autoT: null, fails: 0,
+  init() {
+    try { this.bc = new BroadcastChannel('kumpas-yarisma'); this.bc.onmessage = e => this.recv(e.data); } catch (e) {}
+    window.addEventListener('storage', e => { if (e.key === 'kumpas-bus' && e.newValue) { try { this.recv(JSON.parse(e.newValue)); } catch (_) {} } });
+  },
+  setState(s) { this.state = s; this.listeners.forEach(f => { try { f(s); } catch (e) {} }); },
+  brokerName() { return this.custom ? 'özel sunucu' : (BROKERS[this.bIdx] || {}).name || ''; },
+  param() { return this.custom ? '&m=' + encodeURIComponent(this.custom) : this.bIdx >= 0 ? '&b=' + this.bIdx : ''; },
+  use(urlOrIdx) {                     // belirli bir sunucuya bağlan (telefon tarafı)
+    if (this.mq) this.mq.close();
+    let url;
+    if (typeof urlOrIdx === 'string' && urlOrIdx) { this.custom = urlOrIdx; this.bIdx = -1; url = urlOrIdx; }
+    else { this.custom = ''; this.bIdx = Math.max(0, Math.min(BROKERS.length - 1, +urlOrIdx || 0)); url = BROKERS[this.bIdx].url; }
+    this.setState('connecting');
+    this.mq = new MqttWs(url, (t, s) => { try { this.recv(JSON.parse(s)); } catch (e) {} }, st => { if (st === 'up') this.fails = 0; this.setState(st === 'up' ? 'up' : 'connecting'); });
+    this.hub.forEach(b => this.mq.subscribe(TOPIC(b.room)));
+  },
+  auto(custom) {                      // öğretmen tarafı: çalışan ilk ücretsiz sunucuyu bul
+    clearTimeout(this.autoT);
+    if (custom) { if (this.custom !== custom || !this.mq) this.use(custom); return; }
+    if (this.mq && !this.custom && this.state === 'up') return;
+    let i = this.bIdx >= 0 && !this.custom ? this.bIdx : 0; this.fails = 0;
+    const tryOne = () => {
+      this.use(i);
+      this.autoT = setTimeout(() => { if (this.state !== 'up') { this.fails++; i = (i + 1) % BROKERS.length; tryOne(); } }, 6000);
+    };
+    tryOne();
+  },
+  watch(room) { if (this.mq) this.mq.subscribe(TOPIC(room)); },
+  send(env) {
+    this.seen.add(env.id);
+    try { this.bc && this.bc.postMessage(env); } catch (e) {}
+    try { localStorage.setItem('kumpas-bus', JSON.stringify(env)); } catch (e) {}
+    if (this.mq) this.mq.publish(TOPIC(env.room), JSON.stringify(env));
+  },
+  recv(env) {
+    if (!env || !env.id || env.page === PAGE_ID || this.seen.has(env.id)) return;
+    this.seen.add(env.id); if (this.seen.size > 3000) this.seen = new Set(Array.from(this.seen).slice(-1500));
+    this.hub.forEach(b => { if (b.room === env.room) b.deliver(env.m); });
+  }
+};
+class Bus {
+  constructor(room, onMsg) { this.room = room; this.onMsg = onMsg; this.alive = true; Net.hub.add(this); Net.watch(room); }
+  deliver(m) { if (this.alive) { try { this.onMsg(m); } catch (e) { console.error(e); } } }
+  send(m) {
+    if (!this.alive) return;
+    const env = { id: rid(12), page: PAGE_ID, room: this.room, m };
+    const copy = JSON.parse(JSON.stringify(m));
+    Net.hub.forEach(b => { if (b !== this && b.room === this.room) setTimeout(() => b.deliver(copy), 0); });
+    Net.send(env);
+  }
+  close() { this.alive = false; Net.hub.delete(this); }
+}
+Net.init();
+
+/* =====================================================================
+   4. KUMPAS (SVG) – sürgülü vernier kumpas
+   ===================================================================== */
+const S = 8, X0 = 120, OFF = 30, Z = X0 + OFF, MAXMM = 150, BEAM_R = 1880, MAIN_TICKS = 160, VB_N = 1920, VB_D = 2500;
+const MTYPE = {
+  outer: { ad: 'Dış çap / dış ölçü', q: 'dış ölçüsü (dış çapı)', tool: 'alt (büyük) ölçme çeneleri', ic: '🟦' },
+  inner: { ad: 'İç çap', q: 'iç çapı', tool: 'üst (küçük) iç ölçme çeneleri', ic: '⭕' },
+  depth: { ad: 'Derinlik', q: 'derinliği', tool: 'derinlik çubuğu (kumpasın arka ucu parçanın yüzeyine dayanır)', ic: '⬇️' }
+};
+const MRANGE = { outer: [6, 130], inner: [10, 110], depth: [5, 55] };
+const OBJ_COLORS = [['#1e88e5', 'A'], ['#ffc928', 'B'], ['#e53935', 'C'], ['#43b649', 'D'], ['#8e44ad', 'E'], ['#ff7a2f', 'F']];
+function makeObj(type, units, i) {
+  const [color, label] = i == null ? pick(OBJ_COLORS) : OBJ_COLORS[i % OBJ_COLORS.length];
+  return { type, units, color, label, shape: type === 'outer' ? pick(['block', 'cyl']) : null };
+}
+let CAL_N = 0;
+class Caliper {
+  constructor(host, o = {}) {
+    this.uid = 'cal' + (++CAL_N); this.host = host; this.o = o;
+    this.m = RES['0.1']; this.units = 0; this.interactive = o.interactive !== false;
+    this.guide = false; this.showReadout = o.readout !== false; this.obj = null; this.wrongK = null;
+    this.zoom = o.zoomLevel || 1; this.pan = 0; this.onChange = o.onChange || null; this.vbW = VB_N;
+    host.classList.add('caliper');
+    host.innerHTML = `
+      <div class="cal-main"><svg class="cal-svg" viewBox="0 40 ${VB_N} 520" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Sürgülü kumpas">
+        <g id="${this.uid}-root"><g data-p="rod"></g><g data-p="beam"></g><g data-p="obj"></g><g data-p="slider" class="slider-g"></g><g data-p="hl"></g></g>
+      </svg><div class="readout"></div></div>
+      ${o.zoom === false ? '' : `<div class="cal-zoom"><div class="zoom-bar">🔍 Büyüteç <span class="zl"></span><span class="sp"></span><button data-z="-">−</button><button data-z="+">+</button><button data-z="0" title="Ortala">⌖</button></div>
+        <svg class="zoom-svg" preserveAspectRatio="xMidYMid meet"><rect x="-99999" y="-99999" width="300000" height="300000" fill="#fffdf6"/><use href="#${this.uid}-root"/></svg></div>`}`;
+    this.svg = $('.cal-svg', host); this.p = k => $(`[data-p="${k}"]`, host);
+    this.readEl = $('.readout', host); this.zsvg = $('.zoom-svg', host);
+    this.p('beam').innerHTML = this.beamSVG();
+    this.bindDrag();
+    if (this.zsvg) this.bindZoom();
+    this.setMode('0.1');
+  }
+  beamSVG() {
+    let s = '';
+    // sabit alt çene (sarı) + yeşil kenar
+    s += `<path d="M30 250 H${X0} V500 L${X0 - 4} 548 L${X0 - 54} 470 L30 340Z" fill="url(#gYel)" stroke="#c99a00" stroke-width="2.5" stroke-linejoin="round"/>`;
+    s += `<path d="M30 262 V340 L${X0 - 54} 470 L${X0 - 44} 478 L42 344 V262Z" fill="#43b649"/>`;
+    // sabit üst (iç ölçme) çene – kırmızı; ölçme yüzeyi X0'da sola bakar
+    s += `<path d="M${X0} 152 V64 L${X0 + 5} 48 L${X0 + 34} 112 V152Z" fill="url(#gRed)" stroke="#a31515" stroke-width="2" stroke-linejoin="round"/>`;
+    // cetvel gövdesi (krem / ahşap) + renkli şeritler
+    s += `<rect x="30" y="150" width="${BEAM_R - 30}" height="110" rx="8" fill="url(#gWood)" stroke="#b8925a" stroke-width="2.5"/>`;
+    s += `<rect x="32" y="152" width="1060" height="9" fill="#43b649"/><rect x="1092" y="152" width="${BEAM_R - 1094}" height="9" rx="3" fill="#f06292"/>`;
+    s += `<rect x="32" y="${152}" width="6" height="106" fill="#ff7a2f"/>`;
+    let d1 = '', d2 = '', d3 = '', t = '';
+    for (let i = 0; i <= MAIN_TICKS; i++) {
+      const x = Z + i * S;
+      if (i % 10 === 0) { d3 += `M${x} 260V218`; t += `<text x="${x}" y="210" text-anchor="middle" font-size="27" font-weight="800" fill="#111">${i / 10}</text>`; }
+      else if (i % 5 === 0) d2 += `M${x} 260V230`; else d1 += `M${x} 260V242`;
+    }
+    s += `<path d="${d1}" stroke="#111" stroke-width="1.5"/><path d="${d2}" stroke="#111" stroke-width="1.9"/><path d="${d3}" stroke="#111" stroke-width="2.6"/>${t}`;
+    // normal bir kumpasta bulunan yazılar
+    s += `<text x="${Z - 40}" y="243" text-anchor="middle" font-size="16" font-weight="800" fill="#333">mm</text>`;
+    s += `<text x="${BEAM_R - 22}" y="214" text-anchor="end" font-size="19" font-weight="800" fill="#6b5232">0–150 mm</text>`;
+    return s;
+  }
+  sliderSVG() {
+    const m = this.m, sp = (m.g - m.res) * S, span = m.n * sp, W = Math.max(250, OFF + span + 140); this.W = W; this.sp = sp; this.span = span;
+    let s = '';
+    // hareketli üst (iç ölçme) çene – turuncu; ölçme yüzeyi X0'da sağa bakar
+    s += `<path d="M${X0 + 24} 142 H${X0 - 34} V112 L${X0 - 5} 48 L${X0} 64 V142Z" fill="url(#gOrg)" stroke="#c4441a" stroke-width="2" stroke-linejoin="round"/>`;
+    // hareketli alt çene – turuncu
+    s += `<path d="M${X0} 340 H${X0 + 94} V372 L${X0 + 52} 470 L${X0 + 4} 548 L${X0} 500Z" fill="url(#gOrg)" stroke="#c4441a" stroke-width="2.5" stroke-linejoin="round"/>`;
+    // sürgü gövdesi (mavi) – pencereli
+    s += `<path fill-rule="evenodd" d="M${X0 + 10} 126 H${X0 + W - 10} q10 0 10 10 V346 q0 10 -10 10 H${X0 + 10} q-10 0 -10 -10 V136 q0 -10 10 -10Z M${X0 + 14} 162 H${X0 + W - 14} V262 H${X0 + 14}Z" fill="url(#gBlueB)" stroke="#0d47a1" stroke-width="2.5"/>`;
+    s += `<rect x="${X0 + 6}" y="130" width="${W - 12}" height="10" rx="5" fill="#fff" opacity=".28"/>`;
+    // vernier plakası (sarı)
+    s += `<rect x="${X0 + 14}" y="260" width="${W - 28}" height="66" fill="url(#gYelP)" stroke="#c99a00" stroke-width="2"/>`;
+    let d1 = '', d2 = '', t = ''; const lab = m.n / 10;
+    for (let k = 0; k <= m.n; k++) {
+      const x = Z + k * sp;
+      if (k % lab === 0) { d2 += `M${x} 260V294`; t += `<text x="${x}" y="318" text-anchor="middle" font-size="20" font-weight="800" fill="#111">${k / lab}</text>`; }
+      else if (m.n === 50 && k % 5 === 0) d2 += `M${x} 260V288`; else d1 += `M${x} 260V281`;
+    }
+    s += `<path d="${d1}" stroke="#111" stroke-width="1.5"/><path d="${d2}" stroke="#111" stroke-width="2.4"/>${t}`;
+    s += `<text x="${X0 + W - 22}" y="288" text-anchor="end" font-size="16" font-weight="800" fill="#333">${fmtN(m.res, 2)} mm</text>`;
+    // tespit vidası (kırmızı başlık) ve başparmak tutamağı (mavi)
+    s += `<rect x="${X0 + W / 2 - 9}" y="106" width="18" height="22" fill="#1565c0"/><rect x="${X0 + W / 2 - 26}" y="88" width="52" height="22" rx="8" fill="url(#gRed)" stroke="#a31515" stroke-width="2"/>`;
+    let ridges = ''; for (let i = 0; i < 9; i++) ridges += `M${X0 + W - 76 + i * 7} 362V386`;
+    s += `<rect x="${X0 + W - 84}" y="354" width="72" height="38" rx="12" fill="#1565c0" stroke="#0d47a1" stroke-width="2"/><path d="${ridges}" stroke="#64b5f6" stroke-width="2.6" stroke-linecap="round"/>`;
+    s += `<rect x="${X0 - 36}" y="40" width="${W + 36}" height="520" fill="transparent"/>`;
+    return s;
+  }
+  lim() {
+    const per = this.m.per, o = this.obj; let lo = 0, hi = MAXMM * per;
+    if (o && this.o.objStops !== false) { if (o.type === 'outer') lo = o.units; else hi = o.units; }
+    return [lo, hi];
+  }
+  setMode(key) {
+    const old = this.m, v = this.units / old.per; this.m = RES[key];
+    this.p('slider').innerHTML = this.sliderSVG();
+    const rx = X0 + this.W - 14;
+    this.p('rod').innerHTML = `<rect x="${rx}" y="224" width="${BEAM_R - rx}" height="10" rx="2" fill="url(#gRod)" stroke="#2e7d32" stroke-width="1.5"/>`;
+    this.pan = 0; this.units = Math.round(v * this.m.per);
+    if (this.obj) this.obj.units = Math.round(this.obj.units / old.per * this.m.per);
+    this.update(true);
+  }
+  setUnits(u, silent) {
+    const [lo, hi] = this.lim();
+    u = Math.max(lo, Math.min(hi, Math.round(u)));
+    if (u !== this.units) { this.units = u; if (!silent) Sound.tick(); }
+    this.update();
+  }
+  setValue(mm) { this.setUnits(Math.round(mm * this.m.per), true); }
+  get value() { return this.units / this.m.per; }
+  get parts() { const mm = Math.floor(this.units / this.m.per); return { mm, k: this.units - mm * this.m.per }; }
+  setObject(o) { this.obj = o; const [lo, hi] = this.lim(); this.units = Math.max(lo, Math.min(hi, this.units)); this.update(); }
+  setInteractive(b) { this.interactive = b; this.host.classList.toggle('locked', !b); }
+  objSVG() {
+    const o = this.obj; if (!o) return '';
+    const D = o.units / this.m.per * S, c = o.color, lab = esc(o.label || ''), dark = c === '#ffc928' ? '#5a4300' : '#fff';
+    if (o.type === 'outer') {
+      if (D < 2) return '';
+      const fs = Math.min(46, Math.max(14, D / 3));
+      if (o.shape === 'cyl') return `<g><rect x="${X0}" y="404" width="${D}" height="88" fill="${c}"/><rect x="${X0}" y="404" width="${D}" height="88" fill="url(#gCyl)"/>
+        <ellipse cx="${X0 + D / 2}" cy="404" rx="${D / 2}" ry="13" fill="${c}"/><ellipse cx="${X0 + D / 2}" cy="404" rx="${D / 2}" ry="13" fill="#fff" opacity=".35"/>
+        <text x="${X0 + D / 2}" y="465" text-anchor="middle" font-size="${fs}" font-weight="900" fill="${dark}">${lab}</text></g>`;
+      return `<g><rect x="${X0}" y="394" width="${D}" height="98" rx="4" fill="${c}" stroke="rgba(0,0,0,.3)" stroke-width="2"/>
+        <rect x="${X0}" y="394" width="${D}" height="22" rx="4" fill="#fff" opacity=".3"/><rect x="${X0}" y="472" width="${D}" height="20" fill="#000" opacity=".12"/>
+        <text x="${X0 + D / 2}" y="460" text-anchor="middle" font-size="${fs}" font-weight="900" fill="${dark}">${lab}</text></g>`;
+    }
+    if (o.type === 'inner') {
+      const xl = X0, xr = X0 + D, wall = (x, w) => `<rect x="${x}" y="60" width="${w}" height="60" fill="${c}"/><rect x="${x}" y="60" width="${w}" height="60" fill="url(#hatch)"/>`;
+      return `<g stroke="rgba(0,0,0,.35)" stroke-width="2">${wall(xl - 96, 96)}${wall(xr, 96)}</g>
+        <path d="M${xl} 60 H${xr} M${xl} 120 H${xr}" stroke="${c}" stroke-width="2" stroke-dasharray="8 6" opacity=".7"/>
+        <text x="${xl - 48}" y="100" text-anchor="middle" font-size="30" font-weight="900" fill="${dark}">${lab}</text>
+        ${D > 90 ? `<text x="${(xl + xr) / 2}" y="98" text-anchor="middle" font-size="24" font-weight="800" fill="${c}">Ø</text>` : ''}`;
+    }
+    if (o.type === 'depth') {
+      const x0 = BEAM_R, x1 = BEAM_R + D, x2 = x1 + 90;
+      const d = `M${x0} 112 H${x2} V340 H${x0}Z M${x0} 206 H${x1} V254 H${x0}Z`;
+      return `<g><path d="${d}" fill-rule="evenodd" fill="${c}" stroke="rgba(0,0,0,.35)" stroke-width="2"/><path d="${d}" fill-rule="evenodd" fill="url(#hatch)"/>
+        <text x="${(x0 + x2) / 2}" y="318" text-anchor="middle" font-size="34" font-weight="900" fill="${dark}">${lab}</text>
+        <path d="M${x0} 104 V96 M${x1} 104 V96 M${x0} 100 H${x1}" stroke="${c}" stroke-width="3"/></g>`;
+    }
+    return '';
+  }
+  update(force) {
+    const m = this.m, v = this.units / m.per, tx = v * S;
+    const vbW = this.obj && this.obj.type === 'depth' ? VB_D : VB_N;
+    if (vbW !== this.vbW) { this.vbW = vbW; this.svg.setAttribute('viewBox', `0 40 ${vbW} 520`); }
+    this.p('slider').setAttribute('transform', `translate(${tx} 0)`);
+    this.p('rod').setAttribute('transform', `translate(${tx} 0)`);
+    this.p('obj').innerHTML = this.objSVG();
+    this.readEl.innerHTML = `${fmtU(this.units, m)}<small>mm</small>`;
+    this.readEl.style.display = this.showReadout ? '' : 'none';
+    this.p('hl').innerHTML = this.hlSVG();
+    this.updateZoom();
+    if (this.onChange) this.onChange(this);
+  }
+  hlSVG() {
+    if (!this.guide && this.wrongK == null) return '';
+    const m = this.m, { mm, k } = this.parts, vz = Z + (this.units / m.per) * S, sp = this.sp;
+    let s = '';
+    if (this.wrongK != null) {
+      const xw = vz + this.wrongK * sp;
+      s += `<line x1="${xw}" y1="252" x2="${xw}" y2="300" stroke="#d42a3a" stroke-width="5" stroke-dasharray="6 4"/><text x="${xw}" y="246" text-anchor="middle" font-size="22" font-weight="900" fill="#d42a3a">✗</text>`;
+    }
+    if (!this.guide) return s;
+    const xm = Z + mm * S, xk = vz + k * sp;
+    s += `<line x1="${xm}" y1="214" x2="${xm}" y2="260" stroke="#f08a00" stroke-width="6" stroke-linecap="round"/>`;
+    s += `<line x1="${vz}" y1="260" x2="${vz}" y2="300" stroke="#e30613" stroke-width="5" stroke-linecap="round"/>`;
+    s += `<line x1="${xk}" y1="222" x2="${xk}" y2="298" stroke="#0a8f3c" stroke-width="5" stroke-linecap="round" opacity=".9"/>`;
+    s += `<circle cx="${xk}" cy="258" r="12" fill="none" stroke="#0a8f3c" stroke-width="4"/>`;
+    const lbl = (x, y, txt, col) => { const w = txt.length * 10 + 18;
+      return `<g><rect x="${x - w / 2}" y="${y - 20}" width="${w}" height="28" rx="8" fill="${col}"/><text x="${x}" y="${y}" text-anchor="middle" font-size="17" font-weight="800" fill="#fff">${txt}</text></g>`; };
+    const lyO = 172, lyG = Math.abs(xk - xm) < 120 ? 122 : 172;
+    s += lbl(xm, lyO, `${mm} mm`, '#f08a00');
+    s += lbl(xk, lyG, `${k}. çizgi`, '#0a8f3c');
+    return s;
+  }
+  updateZoom() {
+    if (!this.zsvg) return;
+    const vz = Z + (this.units / this.m.per) * S;
+    const base = Math.max(this.span + 160, 460), w = base / this.zoom, h = w / 3;
+    const cx = vz + this.span / 2 + this.pan, cy = 262;
+    this.zsvg.setAttribute('viewBox', `${cx - w / 2} ${cy - h * .56} ${w} ${h}`);
+    const zl = $('.zl', this.host); if (zl) zl.textContent = `×${(this.zoom * 3).toFixed(1).replace('.', ',')}`;
+  }
+  bindDrag() {
+    const sl = this.p('slider'); let drag = null;
+    sl.addEventListener('pointerdown', e => {
+      if (!this.interactive) return; e.preventDefault(); Sound.init();
+      try { sl.setPointerCapture(e.pointerId); } catch (_) {}
+      drag = { x: e.clientX, u: this.units, a: this.svg.getScreenCTM().a };
+    });
+    sl.addEventListener('pointermove', e => { if (!drag) return; const dmm = (e.clientX - drag.x) / drag.a / S; this.setUnits(drag.u + dmm * this.m.per); });
+    const end = () => { drag = null; }; sl.addEventListener('pointerup', end); sl.addEventListener('pointercancel', end);
+  }
+  bindZoom() {
+    let d = null; const z = this.zsvg;
+    z.addEventListener('pointerdown', e => { e.preventDefault(); try { z.setPointerCapture(e.pointerId); } catch (_) {} d = { x: e.clientX, pan: this.pan, a: z.getScreenCTM().a }; });
+    z.addEventListener('pointermove', e => { if (!d) return; this.pan = d.pan - (e.clientX - d.x) / d.a; this.updateZoom(); });
+    z.addEventListener('pointerup', () => d = null); z.addEventListener('pointercancel', () => d = null);
+    $$('[data-z]', this.host).forEach(b => b.addEventListener('click', () => {
+      const L = [1, 1.5, 2, 3, 4, 6]; let i = L.indexOf(this.zoom); if (i < 0) i = 0;
+      if (b.dataset.z === '+') i = Math.min(L.length - 1, i + 1); else if (b.dataset.z === '-') i = Math.max(0, i - 1); else this.pan = 0;
+      this.zoom = L[i]; this.updateZoom();
+    }));
+  }
+}
+
+/* =====================================================================
+   5. Marka / logolar / ayarlar
+   ===================================================================== */
+const LOGO_IMG = { 1: 'data:image/jpeg;base64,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', 2: 'data:image/jpeg;base64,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' };
+const BADGE = {
+  1: `<svg viewBox="0 0 300 110" xmlns="http://www.w3.org/2000/svg"><path d="M14 8c30 4 46 14 52 30" stroke="#b19a55" stroke-width="12" fill="none" stroke-linecap="round"/><path d="M12 30c30 4 46 14 52 30" stroke="#333" stroke-width="12" fill="none" stroke-linecap="round"/><path d="M10 52c30 4 46 14 52 30" stroke="#e30613" stroke-width="12" fill="none" stroke-linecap="round"/><path d="M14 80h40l-20 26z" fill="#e30613"/><path d="M28 98h12l-6 8z" fill="#111"/><text x="74" y="70" font-family="Impact,Arial Black,sans-serif" font-size="64" fill="#e30613">harezmî</text><text x="150" y="98" font-family="Arial,sans-serif" font-weight="700" font-size="20" fill="#b19a55">Eğitim Modeli</text></svg>`,
+  2: `<svg viewBox="0 0 170 220" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="bgP" x1="0" x2="1"><stop offset="0" stop-color="#14857a"/><stop offset=".6" stop-color="#23c0b0"/><stop offset="1" stop-color="#1aa596"/></linearGradient><linearGradient id="bgN" x1="0" x2="1"><stop offset="0" stop-color="#121b2e"/><stop offset="1" stop-color="#4a5a75"/></linearGradient></defs><path d="M48 8h40a42 42 0 0 1 22 78l-62 36z" fill="url(#bgP)"/><path d="M48 132l38-22v46a19 19 0 0 1-38 0z" fill="url(#bgN)"/><text x="85" y="208" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="40" fill="#14213d">PAGEV</text></svg>`
+};
+const PUBLIC_URL = 'https://mehmetsrs.github.io/kumpas-egitimi/';   // programın internetteki adresi (QR buraya yönlenir)
+const DEF_CFG = { title: 'Kumpas Eğitimi', subtitle: '', school: 'PAGEV PLASTİK TEKNOLOJİSİ MESLEKİ VE TEKNİK ANADOLU LİSESİ', l1mode: 'img', l2mode: 'img', l1custom: '', l2custom: '', joinUrl: '', mqtt: '' };
+const CFG = Object.assign({}, DEF_CFG, store.get('kumpas-cfg2', {}));
+function logoHTML(n) {
+  const mode = CFG['l' + n + 'mode'], cust = CFG['l' + n + 'custom'];
+  if (mode === 'hide') return '';
+  if (mode === 'badge') return BADGE[n];
+  if (mode === 'custom' && cust) return `<img alt="Logo ${n}" src="${esc(cust)}">`;
+  return `<img alt="${n === 1 ? 'Harezmi Eğitim Modeli' : 'PAGEV'}" src="${LOGO_IMG[n]}">`;
+}
+function applyBrand() {
+  $$('[data-logo]').forEach(el => { const h = logoHTML(+el.dataset.logo); el.innerHTML = h; el.style.display = h ? '' : 'none'; });
+  $$('[data-bind="title"]').forEach(el => el.textContent = CFG.title);
+  $$('[data-bind="subtitle"]').forEach(el => el.textContent = CFG.subtitle);
+  $$('[data-bind="school"]').forEach(el => el.textContent = CFG.school);
+  document.title = CFG.title;
+}
+function saveCfg() { store.set('kumpas-cfg2', CFG); applyBrand(); }
+function openSettings() {
+  const m = $('#settings'); m.classList.remove('hidden');
+  $('#sTitle').value = CFG.title; $('#sSub').value = CFG.subtitle; $('#sSchool').value = CFG.school; $('#sL1mode').value = CFG.l1mode; $('#sL2mode').value = CFG.l2mode;
+  $('#sJoin').value = CFG.joinUrl; $('#sMq').value = CFG.mqtt || '';
+}
+function closeSettings() {
+  CFG.title = $('#sTitle').value.trim() || DEF_CFG.title; CFG.subtitle = $('#sSub').value.trim(); CFG.school = $('#sSchool').value.trim();
+  CFG.l1mode = $('#sL1mode').value; CFG.l2mode = $('#sL2mode').value; CFG.joinUrl = $('#sJoin').value.trim(); CFG.mqtt = $('#sMq').value.trim();
+  saveCfg(); if (Host.room) Net.auto(CFG.mqtt); $('#settings').classList.add('hidden'); if (Host.phase === 'lobby') Host.render();
+}
+function bindSettings() {
+  $('#btnSettings').onclick = openSettings;
+  $$('#settings [data-close]').forEach(b => b.onclick = closeSettings);
+  $('#settings').addEventListener('click', e => { if (e.target.id === 'settings') closeSettings(); });
+  ['1', '2'].forEach(n => {
+    $('#sL' + n + 'mode').onchange = e => { CFG['l' + n + 'mode'] = e.target.value; applyBrand(); };
+    $('#sL' + n + 'file').onchange = e => {
+      const f = e.target.files[0]; if (!f) return; const r = new FileReader();
+      r.onload = () => { CFG['l' + n + 'custom'] = r.result; CFG['l' + n + 'mode'] = 'custom'; $('#sL' + n + 'mode').value = 'custom'; saveCfg(); toast('Logo yüklendi ✓'); };
+      r.readAsDataURL(f);
+    };
+  });
+  $('#sTitle').oninput = e => { CFG.title = e.target.value || DEF_CFG.title; applyBrand(); };
+  $('#sSub').oninput = e => { CFG.subtitle = e.target.value; applyBrand(); };
+  $('#sReset').onclick = () => { Object.assign(CFG, DEF_CFG); saveCfg(); openSettings(); toast('Varsayılan ayarlar yüklendi'); };
+}
+
+/* =====================================================================
+   6. Gezinme
+   ===================================================================== */
+function go(name, opts = {}) {
+  $$('.screen').forEach(s => s.classList.toggle('active', s.id === 'scr-' + name));
+  $$('nav.main [data-go]').forEach(b => b.classList.toggle('on', b.dataset.go === name));
+  if (name === 'practice') Practice.show(opts.tab);
+  if (name === 'host') Host.show();
+  homeAnim(name === 'home');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* Ana sayfa canlı kumpas animasyonu */
+let homeCal = null, homeRAF = 0;
+function homeAnim(on) {
+  cancelAnimationFrame(homeRAF); if (!on || !homeCal) return;
+  const t0 = performance.now();
+  const loop = t => { const ph = ((t - t0) / 1000) * .35; homeCal.setValue(12 + 50 * (0.5 - 0.5 * Math.cos(ph))); homeRAF = requestAnimationFrame(loop); };
+  homeRAF = requestAnimationFrame(loop);
+}
+
+/* =====================================================================
+   7. SERBEST ÖĞRENME + ALIŞTIRMA
+   ===================================================================== */
+const Practice = {
+  cal: null, tab: 'free', task: null, stat: store.get('kumpas-stat', { ok: 0, tot: 0, best: 0 }), streak: 0, ans: '',
+  init() {
+    this.cal = new Caliper($('#pCal'), { onChange: () => this.onCal() });
+    this.cal.setValue(23.4);
+    $$('#pTabs button').forEach(b => b.onclick = () => this.setTab(b.dataset.tab));
+    $$('#pRes button').forEach(b => b.onclick = () => this.setRes(b.dataset.res));
+    $('#tReadout').onchange = e => { this.cal.showReadout = e.target.checked; this.cal.update(); };
+    $('#tGuide').onchange = e => { this.cal.guide = e.target.checked; this.cal.update(); this.renderGuide(); };
+    $$('#pType button').forEach(b => b.onclick = () => this.setType(b.dataset.mt));
+    // ince ayar butonları (basılı tutunca tekrar eder)
+    $$('#pFine button').forEach(b => {
+      let t1 = 0, t2 = 0;
+      const act = () => { const d = b.dataset.d, c = this.cal, per = c.m.per;
+        if (d === 'zero') { c.setUnits(c.minUnits); return; }
+        c.setUnits(c.units + (d === '-mm' ? -per : d === '+mm' ? per : d === '-r' ? -1 : 1)); };
+      const stop = () => { clearTimeout(t1); clearInterval(t2); };
+      b.addEventListener('pointerdown', e => { e.preventDefault(); Sound.init(); act(); if (b.dataset.d !== 'zero') t1 = setTimeout(() => t2 = setInterval(act, 70), 380); });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, stop));
+    });
+  },
+  show(tab) { if (tab) this.setTab(tab); else this.render(); },
+  setRes(key) {
+    $$('#pRes button').forEach(b => b.classList.toggle('on', b.dataset.res === key));
+    this.cal.setMode(key);
+    $$('#pFine .rl').forEach(e => e.textContent = fmtN(RES[key].res, RES[key].dec));
+    if (this.tab !== 'free') this.newTask(); else this.render();
+  },
+  setType(mt) {
+    this.mtype = mt; $$('#pType button').forEach(b => b.classList.toggle('on', b.dataset.mt === mt));
+    if (this.tab === 'free') this.placePart(); else if (this.tab === 'read') this.newTask();
+  },
+  typeLock(lock) { $$('#pType button').forEach(b => b.disabled = lock); },
+  placePart() {
+    const c = this.cal, per = c.m.per, mt = this.mtype || 'none'; c.wrongK = null;
+    c.setObject(null); if (mt === 'none') { this.render(); return; }
+    const [lo, hi] = MRANGE[mt], u = rnd(lo * per, hi * per);
+    c.setUnits(mt === 'outer' ? u + 4 * per : Math.round(u * .45), true); c.setObject(makeObj(mt, u)); this.render();
+    toast(`${MTYPE[mt].ic} ${MTYPE[mt].ad}: ${MTYPE[mt].tool} ile ölç.`, 2600);
+  },
+  setTab(tab) {
+    this.tab = tab; $$('#pTabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+    this.cal.wrongK = null;
+    if (tab === 'free') {
+      this.task = null; this.cal.setInteractive(true); this.typeLock(false);
+      $('#tReadout').disabled = false; $('#tGuide').disabled = false;
+      this.cal.showReadout = $('#tReadout').checked; this.cal.guide = $('#tGuide').checked; this.placePart();
+    } else this.newTask();
+  },
+  newTask() {
+    const c = this.cal, per = c.m.per; c.wrongK = null; this.ans = '';
+    const units = rnd(5 * per, 140 * per);
+    $('#tReadout').disabled = true; $('#tGuide').disabled = true; this.typeLock(this.tab === 'set');
+    c.showReadout = false; c.guide = false; $('#tGuide').checked = false;
+    if (this.tab === 'read') {
+      const mt = !this.mtype || this.mtype === 'none' ? pick(['outer', 'inner', 'depth']) : this.mtype, [lo, hi] = MRANGE[mt], u2 = rnd(lo * per, hi * per);
+      c.setObject(null); c.setUnits(u2, true); c.setObject(makeObj(mt, u2)); c.setInteractive(false);
+      this.task = { type: 'read', units: u2, mt, done: false, tries: 0 };
+    } else {
+      c.setObject(null); c.setInteractive(true); c.setUnits(rnd(0, 3 * per), true);
+      this.task = { type: 'set', units, done: false, tries: 0 };
+    }
+    c.pan = 0; c.update(); this.render();
+  },
+  onCal() { if (!this.cal) return; if (this.tab === 'free' || (this.task && this.task.done)) this.renderGuide(); },
+  render() { this.renderGuide(); this.renderTask(); },
+  guideHTML(c) {
+    const m = c.m, { mm, k } = c.parts, frac = k * m.res, ml = mm + m.g * k;
+    const tip = m.key === '0.1' ? 'Vernier üzerindeki her çizgi <b>0,1 mm</b> değerindedir.'
+      : m.key === '0.05' ? 'Vernier rakamları <b>onda birleri</b> gösterir (3 → 0,3 mm). Aradaki kısa çizgiler <b>0,05 mm</b>’dir. Vernier aralığı 1,95 mm olduğundan çakışma ana cetvelde 2 mm’de bir kayar.'
+      : 'Vernier rakamları <b>onda birleri</b> gösterir (4 → 0,4 mm). Her küçük çizgi <b>0,02 mm</b>’dir; çok hassas olduğundan büyüteci kullan!';
+    const ob = c.obj ? `<div class="fb info" style="margin:0 0 10px">${MTYPE[c.obj.type].ic} <b>${MTYPE[c.obj.type].ad}</b> → ${MTYPE[c.obj.type].tool} ile ölçülür. Okuma her zaman aynıdır: ana cetvel + vernier.</div>` : '';
+    return `${ob}<div class="steps">
+      <div class="step s1"><b class="n">1</b><div>Vernier’in <b style="color:#e30613">0 çizgisini</b> bul. Ana cetvelde solunda kalan son çizgi <b>tam milimetreyi</b> verir. <i>(Ana cetvel rakamları santimetredir: 4 → 40 mm)</i><div class="big" style="color:#f08a00">${mm} mm</div></div></div>
+      <div class="step s3"><b class="n">2</b><div>Ana cetveldeki bir çizgiyle <b>tam hizalanan</b> (çakışan) vernier çizgisini bul: <b>${k}. çizgi</b> (ana cetvelde ${ml} mm çizgisiyle çakışıyor).</div></div>
+      <div class="step s2"><b class="n">3</b><div>Çizgi numarası × hassasiyet = ondalık kısım:<div class="big" style="color:#1a9d4b">${k} × ${fmtN(m.res, 2)} = ${fmtN(frac, m.dec)} mm</div></div></div>
+      <div class="step s4"><b class="n">4</b><div>İkisini topla:</div></div>
+    </div>
+    <div class="formula"><span class="o">${mm}</span> + <span class="g">${fmtN(frac, m.dec)}</span> = <span class="t">${fmtU(c.units, m)} mm</span></div>
+    <div class="note">💡 ${tip}</div>`;
+  },
+  renderGuide() {
+    const el = $('#pGuide'), c = this.cal;
+    if (this.tab === 'free' && !c.guide) {
+      el.innerHTML = `<h3>📘 Adım Adım Okuma Rehberi</h3><p>Rehberi açmak için üstteki <b>“Adım adım rehber”</b> anahtarına dokun. Kumpas üzerinde <b style="color:#f08a00">turuncu</b> (ana cetvel), <b style="color:#e30613">kırmızı</b> (vernier sıfırı) ve <b style="color:#1a9d4b">yeşil</b> (çakışan çizgi) işaretler belirir.</p>
+        <div class="note">Okuma formülü: <b>Ölçü = Ana cetvel (mm) + Çakışan vernier çizgisi × hassasiyet</b></div>`; return;
+    }
+    if (this.tab !== 'free' && !(this.task && this.task.done)) {
+      el.innerHTML = `<h3>📘 Okuma Rehberi</h3><p>Önce kendin dene! Cevabını kontrol ettikten sonra adım adım çözüm burada görünecek.</p>
+        <div class="note">1) Vernier sıfırının solundaki ana cetvel çizgisi → mm<br>2) Ana cetvelle tam çakışan vernier çizgisi → ondalık<br>3) Topla.</div>`; return;
+    }
+    el.innerHTML = `<h3>📘 Adım Adım Okuma</h3>` + this.guideHTML(c);
+  },
+  renderTask() {
+    const el = $('#pTask'), st = this.stat, c = this.cal;
+    const bar = `<div class="scorebar"><span class="pill">✅ Doğru: ${st.ok}/${st.tot}</span><span class="pill">🔥 Seri: ${this.streak}</span><span class="pill">🏅 En iyi seri: ${st.best}</span></div>`;
+    if (this.tab === 'free') {
+      el.innerHTML = `<h3>🖐️ Serbest Öğrenme</h3>
+        <ul style="line-height:1.7;margin:0 0 10px;padding-left:20px">
+          <li><b>Sürgüyü</b> (hareketli çene / gövde) parmağınla sağa-sola sürükle.</li>
+          <li><b>◀ / ▶</b> butonları tek çizgi (hassasiyet), <b>◀◀ / ▶▶</b> 1 mm oynatır. Basılı tutarsan hızlanır.</li>
+          <li>Aşağıdaki <b>büyüteçte</b> + / − ile yaklaş, parmakla kaydırarak gez.</li>
+          <li>Üstten <b>🟦 Dış çap</b>, <b>⭕ İç çap</b> veya <b>⬇️ Derinlik</b> seç: kumpasa ölçülecek parça yerleşir. Çeneyi / çubuğu parçaya değene kadar kaydır.</li>
+        </ul>
+        <div class="row"><button class="btn teal" id="pRand">🎲 Rastgele konum</button><button class="btn" data-tab2="read">📖 Alıştırmaya geç</button></div>`;
+      $('#pRand').onclick = () => { c.setUnits(rnd(Math.max(c.minUnits, 2 * c.m.per), 140 * c.m.per), true); Sound.ok(); };
+      $('[data-tab2]', el).onclick = () => this.setTab('read');
+      return;
+    }
+    const t = this.task, m = c.m;
+    if (t.type === 'read') {
+      el.innerHTML = `<h3>📖 Ölçüyü Oku</h3>${bar}
+        <div class="task-q">${MTYPE[t.mt].ic} <b style="color:var(--red)">${esc(c.obj ? c.obj.label : '')}</b> parçasının <b>${MTYPE[t.mt].q}</b> kaç mm? <span class="pill">${m.label} kumpas</span></div>
+        <div class="note" style="margin:-4px 0 10px">🔧 Kullanılan kısım: ${MTYPE[t.mt].tool}</div>
+        <div class="answer-row"><input id="pAns" inputmode="decimal" autocomplete="off" placeholder="0,00" value="${esc(this.ans)}"><b>mm</b>
+          <button class="btn green" id="pCheck" ${t.done ? 'disabled' : ''}>Kontrol Et</button><button class="btn ghost" id="pNext">Yeni soru ➜</button></div>
+        ${t.done ? '' : `<div class="keypad">${['7','8','9','⌫','4','5','6','C','1','2','3','✔','0',',','00'].map(x => `<button class="${x === '✔' ? 'k-ok' : x === '⌫' || x === 'C' ? 'k-del' : ''}" data-k="${x}">${x}</button>`).join('')}</div>`}
+        <div id="pFb">${t.fb || ''}</div>`;
+      const inp = $('#pAns');
+      inp.oninput = () => this.ans = inp.value;
+      inp.onkeydown = e => { if (e.key === 'Enter') this.checkRead(); };
+      $$('.keypad [data-k]', el).forEach(b => b.onclick = () => {
+        const k = b.dataset.k; if (k === '⌫') this.ans = this.ans.slice(0, -1); else if (k === 'C') this.ans = ''; else if (k === '✔') return this.checkRead();
+        else if (this.ans.length < 7) this.ans += k; inp.value = this.ans;
+      });
+      $('#pCheck').onclick = () => this.checkRead();
+    } else {
+      el.innerHTML = `<h3>🎯 Ölçüyü Ayarla</h3>${bar}
+        <div class="task-q">Kumpası <span style="font-size:34px;color:var(--red)">${fmtU(t.units, m)} mm</span> değerine ayarla. <span class="pill">${m.label} kumpas</span></div>
+        <div class="row"><button class="btn green big" id="pCheck" ${t.done ? 'disabled' : ''}>✔ Kontrol Et</button><button class="btn ghost" id="pNext">Yeni hedef ➜</button></div>
+        <div id="pFb">${t.fb || ''}</div>`;
+      $('#pCheck').onclick = () => this.checkSet();
+    }
+    $('#pNext').onclick = () => this.newTask();
+  },
+  record(ok) {
+    const st = this.stat; st.tot++; if (ok) { st.ok++; this.streak++; st.best = Math.max(st.best, this.streak); } else this.streak = 0;
+    store.set('kumpas-stat', st); if (ok) { Sound.ok(); if (this.streak % 5 === 0) confetti(); } else Sound.bad();
+  },
+  checkRead() {
+    const t = this.task, c = this.cal, m = c.m; if (!t || t.done) return;
+    const raw = (this.ans || '').replace(',', '.').trim(); const u = parseFloat(raw);
+    if (raw === '' || isNaN(u)) { $('#pFb').innerHTML = `<div class="fb info">Önce bir değer yaz (örn. 23,45).</div>`; return; }
+    const { mm, k } = c.parts; const uu = u * m.per, uUnits = Math.round(uu);
+    const offGrid = Math.abs(uu - uUnits) > 1e-6;
+    const um = Math.floor(uUnits / m.per), uk = uUnits - um * m.per;
+    if (!offGrid && uUnits === c.units) {
+      t.done = true; this.record(true);
+      t.fb = `<div class="fb ok">🎉 Harika! <b>${fmtU(c.units, m)} mm</b> doğru. ${t.tries === 0 ? 'İlk denemede!' : ''}</div>`;
+    } else {
+      t.tries++;
+      let msg = '';
+      if (offGrid) msg += `⚠️ ${m.label} kumpasla yalnızca <b>${fmtN(m.res, 2)} mm</b>’nin katları okunabilir. Cevabın bu adımlara uymuyor.<br>`;
+      if (um !== mm) msg += `🟠 <b>Ana cetvel hatası:</b> Vernier’in 0 çizgisi ana cetvelde <b>${mm}</b> ile <b>${mm + 1}</b> mm arasında. Tam kısım <b>${mm} mm</b> olmalı (sen ${um} yazdın).<br>`;
+      if (uk !== k) msg += `🟢 <b>Vernier çakışma hatası:</b> Ana cetvelle tam çakışan çizgi <b>${k}. çizgi</b> → ${k} × ${fmtN(m.res, 2)} = ${fmtN(k * m.res, m.dec)} mm. Sen <b>${uk}. çizgiyi</b> (${fmtN(uk * m.res, m.dec)} mm) okumuşsun. <span style="color:#d42a3a">Kırmızı kesikli çizgi</span> senin seçtiğin, <span style="color:#1a9d4b">yeşil</span> doğru çakışma.<br>`;
+      if (t.tries >= 2 || !offGrid) {
+        t.done = true; this.record(false);
+        c.wrongK = uk !== k && uk >= 0 && uk <= m.n ? uk : null; c.guide = true; c.showReadout = true; c.update();
+        msg += `<br>Doğru cevap: <b>${fmtU(c.units, m)} mm</b>. Aşağıdaki rehberi incele, sonra yeni soruya geç.`;
+      }
+      t.fb = `<div class="fb bad">${msg}</div>`;
+    }
+    this.render();
+  },
+  checkSet() {
+    const t = this.task, c = this.cal, m = c.m; if (!t || t.done) return;
+    const diff = c.units - t.units;
+    if (diff === 0) { t.done = true; this.record(true); c.guide = true; c.showReadout = true; c.update();
+      t.fb = `<div class="fb ok">🎯 Tam isabet! Kumpas <b>${fmtU(t.units, m)} mm</b> gösteriyor.</div>`; }
+    else {
+      t.tries++;
+      const dmm = Math.abs(diff) / m.per, { mm } = c.parts, tm = Math.floor(t.units / m.per);
+      let msg = `Şu an kumpas hedeften <b>${fmtN(dmm, m.dec)} mm ${diff > 0 ? 'fazla' : 'eksik'}</b>. `;
+      msg += mm !== tm ? `🟠 Önce vernier sıfırını ana cetvelde <b>${tm}</b> ile ${tm + 1} mm arasına getir.` : `🟢 Ana cetvel doğru (${tm} mm)! Şimdi <b>${t.units - tm * m.per}. vernier çizgisini</b> bir ana cetvel çizgisiyle çakıştır.`;
+      if (t.tries >= 3) { t.done = true; this.record(false); c.setUnits(t.units, true); c.guide = true; c.showReadout = true; c.update(); msg += `<br>Doğru konum gösterildi; rehberi incele.`; }
+      t.fb = `<div class="fb bad">${msg}</div>`; if (!t.done) Sound.bad();
+    }
+    this.render();
+  }
+};
+
+/* =====================================================================
+   8. SINIF YARIŞMASI – Öğretmen (sunucu) tarafı
+   ===================================================================== */
+const SHAPES = ['▲', '◆', '●', '■'];
+const AVATARS = ['🦊', '🐼', '🐯', '🦁', '🐸', '🐵', '🐧', '🦉', '🐙', '🦄', '🐝', '🐬', '🐢', '🦖', '🐨', '🚀', '⚙️', '📏'];
+const BOT_NAMES = ['Kerem', 'Elif', 'Mert', 'Ayşe', 'Zeynep', 'Emir', 'Defne', 'Yusuf', 'Ecrin', 'Ali', 'Nehir', 'Kaan', 'Asya', 'Efe', 'Duru', 'Berk', 'Ela', 'Ömer', 'Lina', 'Arda', 'Miray', 'Can', 'Selin', 'Deniz'];
+const roomCode = () => Array.from({ length: 5 }, () => 'ABCDEFGHJKLMNPRSTUVYZ23456789'[rnd(0, 28)]).join('');
+
+function makeOptions(units, m) {
+  const per = m.per, mm = Math.floor(units / per), k = units - mm * per, max = MAXMM * per;
+  const c = new Set();
+  const add = u => { if (u >= 0 && u <= max && u !== units) c.add(u); };
+  add((mm + 1) * per + k); add((mm - 1) * per + k);                      // ana cetvel hatası
+  add(mm * per + Math.min(per - 1, k + 1)); add(mm * per + Math.max(0, k - 1)); // komşu vernier çizgisi
+  if (m.key !== '0.1' && 2 * k * m.res < 1) add(mm * per + Math.round(k * 0.1 * per)); // çizgi no × 0,1 karışıklığı
+  if (m.key === '0.05' && k % 2 === 0) add(mm * per + k / 2);
+  add(mm * per + (per - k) % per);                                       // ters yönden sayma
+  add((mm + m.g * k) * per > max ? -1 : Math.min(max, (mm + m.g * k)) * per); // çakışan ana cetvel çizgisini okuma
+  const arr = shuffle(Array.from(c)).slice(0, 3);
+  while (arr.length < 3) { const u = units + rnd(-3 * per, 3 * per); if (u >= 0 && u <= max && u !== units && !arr.includes(u)) arr.push(u); }
+  const opts = shuffle([units, ...arr]);
+  return { opts, correct: opts.indexOf(units) };
+}
+
+const Host = {
+  phase: 'setup', room: null, bus: null, players: new Map(), qs: [], qi: -1, cfg: store.get('kumpas-host', { n: 10, time: 20, res: '0.05', phone: true }),
+  timer: null, botTimers: [], cal: null, calBox: null, lobbyTimer: null,
+  el() { return $('#scr-host'); },
+  ensureCal() { if (!this.calBox) { this.calBox = document.createElement('div'); this.calBox.className = 'compact'; this.cal = new Caliper(this.calBox, { interactive: false, readout: false }); this.cal.setInteractive(false); } },
+  show() { this.render(); },
+  joinBase() { if (CFG.joinUrl) return CFG.joinUrl.trim().split('#')[0]; return /^https?:$/.test(location.protocol) ? location.href.split('#')[0] : PUBLIC_URL; },
+  joinUrl() {
+    const base = this.joinBase(); if (!base) return '';
+    return base + '#join=' + this.room + Net.param();
+  },
+  create() {
+    this.close(true);
+    this.room = roomCode(); this.players.clear(); this.qs = []; this.qi = -1; this.phase = 'lobby';
+    this.bus = new Bus(this.room, m => this.onMsg(m));
+    Net.auto(CFG.mqtt);
+    if (!this.netL) { this.netL = () => { if (this.phase === 'lobby' && $('#scr-host').classList.contains('active')) this.render(); }; Net.listeners.add(this.netL); }
+    store.set('kumpas-host', this.cfg);
+    clearInterval(this.lobbyTimer); this.lobbyTimer = setInterval(() => this.bus && this.bus.send({ t: 'room', title: CFG.title, phase: this.phase }), 3000);
+    this.render();
+  },
+  close(silent) {
+    clearInterval(this.timer); clearInterval(this.lobbyTimer); this.botTimers.forEach(clearTimeout); this.botTimers = [];
+    if (this.bus) { this.bus.send({ t: 'closed' }); this.bus.close(); this.bus = null; }
+    $$('.phone-win').forEach(w => w.remove()); PhoneSims.length = 0;
+    if (!silent) { this.phase = 'setup'; this.render(); }
+  },
+  realCount() { return Array.from(this.players.values()).length; },
+  addPlayer(pid, name, avatar, bot) {
+    let p = this.players.get(pid);
+    if (!p) { p = { pid, name, avatar, bot: !!bot, score: 0, streak: 0, correct: 0, time: 0, rank: 0, prevRank: 0, last: null }; this.players.set(pid, p); Sound.join(); }
+    else { p.name = name; p.avatar = avatar; }
+    return p;
+  },
+  addBots(n) {
+    const used = new Set(Array.from(this.players.values()).map(p => p.name));
+    for (let i = 0; i < n; i++) {
+      const name = BOT_NAMES.find(x => !used.has(x)) || ('Öğrenci ' + rnd(10, 99)); used.add(name);
+      const p = this.addPlayer('bot-' + rid(6), name, pick(AVATARS), true); p.skill = .45 + Math.random() * .5;
+    }
+    this.render();
+  },
+  onMsg(m) {
+    switch (m.t) {
+      case 'hello': this.bus.send({ t: 'room', title: CFG.title, phase: this.phase, to: m.pid }); break;
+      case 'join': {
+        const name = String(m.name || '').slice(0, 18).trim() || 'Öğrenci';
+        this.addPlayer(m.pid, name, m.avatar || '🙂', false);
+        this.bus.send({ t: 'joined', to: m.pid, name, title: CFG.title, phase: this.phase });
+        if (this.phase === 'question') this.sendQ(m.pid);
+        if (this.phase === 'lobby') this.render(); else this.updateCount();
+        break;
+      }
+      case 'leave': if (this.players.has(m.pid) && this.phase === 'lobby') { this.players.delete(m.pid); this.render(); } break;
+      case 'ans': this.answer(m.pid, m.qi, m.choice); break;
+    }
+  },
+  buildQuestions() {
+    const n = this.cfg.n; this.qs = [];
+    for (let i = 0; i < n; i++) {
+      const key = this.cfg.res === 'mix' ? pick(['0.1', '0.05', '0.02']) : this.cfg.res, m = RES[key];
+      const mt = (this.cfg.mt || 'mix') === 'mix' ? pick(['outer', 'inner', 'depth']) : this.cfg.mt, [lo, hi] = MRANGE[mt];
+      const units = rnd(lo * m.per, hi * m.per), obj = makeObj(mt, units, i);
+      const { opts, correct } = makeOptions(units, m);
+      this.qs.push({ key, units, obj, opts, correct, answers: new Map(), start: 0 });
+    }
+  },
+  start() {
+    if (this.players.size === 0) { toast('En az bir katılımcı gerekli (telefon simülatörü veya sanal öğrenci ekleyebilirsin).'); return; }
+    this.buildQuestions(); this.qi = -1;
+    this.players.forEach(p => Object.assign(p, { score: 0, streak: 0, correct: 0, time: 0, rank: 0, prevRank: 0, last: null }));
+    this.next();
+  },
+  next() { this.qi++; if (this.qi >= this.qs.length) return this.end(); this.startQ(); },
+  qPayload(q, extraMs = 0) {
+    const m = RES[q.key];
+    return { t: 'q', qi: this.qi, total: this.qs.length, time: this.cfg.time, left: Math.max(1, this.cfg.time * 1000 - extraMs), key: q.key,
+      opts: q.opts.map(u => fmtU(u, m) + ' mm'), cal: this.cfg.phone ? Object.assign({}, q.obj) : null, mt: q.obj.type, label: q.obj.label };
+  },
+  sendQ(to) { const q = this.qs[this.qi]; const pl = this.qPayload(q, Date.now() - q.start); if (to) pl.to = to; this.bus.send(pl); },
+  startQ() {
+    const q = this.qs[this.qi]; this.phase = 'question'; q.start = Date.now(); q.answers = new Map();
+    this.ensureCal(); const c = this.cal; c.guide = false; c.wrongK = null; c.showReadout = false; c.setObject(null); c.setMode(q.key); c.setUnits(q.units, true);
+    c.setObject(Object.assign({}, q.obj)); c.pan = 0; c.update();
+    this.bus.send(this.qPayload(q));
+    // sanal öğrenciler
+    this.botTimers.forEach(clearTimeout); this.botTimers = [];
+    this.players.forEach(p => { if (!p.bot) return;
+      const delay = 1500 + Math.random() * (this.cfg.time * 1000 * .75);
+      this.botTimers.push(setTimeout(() => { const ok = Math.random() < p.skill; const wrong = [0, 1, 2, 3].filter(i => i !== q.correct);
+        this.answer(p.pid, this.qi, ok ? q.correct : pick(wrong)); }, delay)); });
+    this.render();
+    clearInterval(this.timer);
+    this.timer = setInterval(() => {
+      const left = this.cfg.time - (Date.now() - q.start) / 1000;
+      this.updateRing(left);
+      if (left <= 0) this.reveal();
+    }, 200);
+  },
+  answer(pid, qi, choice) {
+    if (this.phase !== 'question' || qi !== this.qi) return;
+    const p = this.players.get(pid), q = this.qs[this.qi]; if (!p) return;
+    if (q.answers.has(pid)) { if (!p.bot) this.bus.send({ t: 'got', to: pid, qi }); return; }
+    const t = Date.now() - q.start; if (t > this.cfg.time * 1000 + 600) return;
+    const ok = choice === q.correct, T = this.cfg.time * 1000;
+    const pts = ok ? Math.round(1000 * (1 - 0.5 * Math.min(1, t / T))) : 0;
+    q.answers.set(pid, { choice, t, ok, pts });
+    if (!p.bot) this.bus.send({ t: 'got', to: pid, qi });
+    this.updateCount();
+    if (q.answers.size >= this.players.size) setTimeout(() => { if (this.phase === 'question' && this.qs[this.qi] === q) this.reveal(); }, 700);
+  },
+  ranked() { return Array.from(this.players.values()).sort((a, b) => b.score - a.score || a.time - b.time); },
+  reveal() {
+    if (this.phase !== 'question') return;
+    clearInterval(this.timer); this.botTimers.forEach(clearTimeout); this.botTimers = [];
+    const q = this.qs[this.qi]; this.phase = 'reveal';
+    this.players.forEach(p => { p.prevRank = p.rank; const a = q.answers.get(p.pid);
+      if (a && a.ok) { p.streak++; const bonus = Math.min(p.streak - 1, 5) * 50; a.pts += bonus; a.bonus = bonus; p.score += a.pts; p.correct++; p.time += a.t; }
+      else { p.streak = 0; if (a) p.time += a.t; else p.time += this.cfg.time * 1000; }
+      p.last = a || null; });
+    this.ranked().forEach((p, i) => p.rank = i + 1);
+    this.players.forEach(p => { if (p.bot) return; const a = q.answers.get(p.pid);
+      this.bus.send({ t: 'result', to: p.pid, qi: this.qi, answered: !!a, ok: !!(a && a.ok), pts: a ? a.pts : 0, bonus: a && a.bonus || 0, score: p.score, rank: p.rank, of: this.players.size, streak: p.streak, correct: fmtU(q.units, RES[q.key]) + ' mm' }); });
+    this.cal.guide = true; this.cal.showReadout = true; this.cal.update();
+    Sound.fanfare && Sound.ok(); this.render();
+  },
+  board() { this.phase = 'board'; this.render(); },
+  end() {
+    this.phase = 'end'; clearInterval(this.timer);
+    const r = this.ranked(); r.forEach((p, i) => p.rank = i + 1);
+    r.forEach(p => { if (!p.bot) this.bus.send({ t: 'final', to: p.pid, rank: p.rank, of: r.length, score: p.score, correct: p.correct, total: this.qs.length }); });
+    Sound.fanfare(); confetti(); this.render();
+  },
+  csv() {
+    const rows = [['Sıra', 'İsim', 'Puan', 'Doğru', 'Soru', 'Toplam süre (sn)', 'Tür']];
+    this.ranked().forEach((p, i) => rows.push([i + 1, p.name, p.score, p.correct, this.qs.length, (p.time / 1000).toFixed(1), p.bot ? 'Sanal' : 'Gerçek']));
+    const txt = '﻿' + rows.map(r => r.map(x => `"${String(x).replace(/"/g, '""')}"`).join(';')).join('\r\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/csv;charset=utf-8' }));
+    a.download = `kumpas-yarisma-${new Date().toISOString().slice(0, 10)}.csv`; document.body.appendChild(a); a.click(); a.remove();
+  },
+  updateRing(left) {
+    const r = $('#hRing'); if (!r) return; const T = this.cfg.time, f = Math.max(0, left) / T;
+    $('circle.fg', r).setAttribute('stroke-dashoffset', String(264 * (1 - f)));
+    $('circle.fg', r).setAttribute('stroke', left < 5 ? '#d42a3a' : '#1fb5a5');
+    const s = Math.ceil(Math.max(0, left)); const b = $('b', r); if (b.textContent !== String(s)) { b.textContent = s; if (s <= 5 && s > 0) Sound.count(); }
+  },
+  updateCount() {
+    const el = $('#hCount'); if (el && this.qs[this.qi]) el.textContent = `${this.qs[this.qi].answers.size}/${this.players.size}`;
+    const lc = $('#hLobbyCount'); if (lc) lc.textContent = this.players.size;
+  },
+  render() {
+    const el = this.el(); const ph = this.phase;
+    if (ph === 'setup') {
+      const c = this.cfg; if (!c.mt) c.mt = 'mix';
+      const seg = (name, vals) => `<div class="seg" data-cfg="${name}">${vals.map(([v, l]) => `<button data-v="${v}" class="${String(c[name]) === String(v) ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+      el.innerHTML = `<div class="host-head"><h2>🏆 Sınıf Yarışması – Kurulum</h2></div>
+        <div class="card"><div class="setup-grid">
+          <div><label class="f">Soru sayısı</label>${seg('n', [[5, '5'], [10, '10'], [15, '15'], [20, '20']])}</div>
+          <div><label class="f">Soru başına süre</label>${seg('time', [[10, '10 sn'], [20, '20 sn'], [30, '30 sn'], [45, '45 sn']])}</div>
+          <div><label class="f">Ölçüm türü</label>${seg('mt', [['mix', 'Karışık'], ['outer', 'Dış çap'], ['inner', 'İç çap'], ['depth', 'Derinlik']])}</div>
+          <div><label class="f">Kumpas hassasiyeti</label>${seg('res', [['0.1', '1/10'], ['0.05', '1/20'], ['0.02', '1/50'], ['mix', 'Karışık']])}</div>
+          <div><label class="f">Telefonda kumpas görseli</label>${seg('phone', [[true, 'Göster'], [false, 'Sadece tahtada']])}</div>
+        </div>
+        <p class="note">Puanlama (Kahoot tarzı): doğru cevap <b>500–1000 puan</b> (ne kadar hızlıysan o kadar çok) + art arda doğru serisi için <b>+50…+250 bonus</b>. Eşitlikte toplam süresi kısa olan önde.</p>
+        <button class="btn red big" id="hCreate">🚀 Yarışma Odası Aç</button></div>`;
+      $$('[data-cfg]', el).forEach(s => $$('button', s).forEach(b => b.onclick = () => {
+        let v = b.dataset.v; v = v === 'true' ? true : v === 'false' ? false : isNaN(+v) || v.includes('.') ? v : +v;
+        this.cfg[s.dataset.cfg] = v; this.render(); }));
+      $('#hCreate').onclick = () => this.create();
+      return;
+    }
+    if (ph === 'lobby') {
+      const url = this.joinUrl(); let qr = '';
+      if (url) { try { qr = QR.svg(url, url.length > 200 ? 'L' : 'M'); } catch (e) { qr = '<p>QR üretilemedi (adres çok uzun).</p>'; } }
+      const st = Net.state, live = st === 'up' ? `<div class="live ok">🟢 İnternet yarışma sunucusuna bağlı <small>(${esc(Net.brokerName())})</small></div>`
+        : Net.fails >= BROKERS.length ? `<div class="live bad">🔴 İnternete bağlanılamadı — telefonlar katılamaz. Bilgisayarın internet bağlantısını kontrol edin. (Simülatör ve sanal öğrenciler yine çalışır.)</div>`
+        : `<div class="live wait">🟡 İnternet sunucusuna bağlanılıyor…</div>`;
+      el.innerHTML = `<div class="host-head"><h2>📲 Telefonundan QR kodu okut, adını yaz, katıl!</h2>
+          <button class="btn ghost" id="hBack">✕ Odayı kapat</button></div>
+        <div class="lobby">
+          <div class="qrbox">${live}
+            ${url ? `<div class="qr">${qr}</div>` : `<div class="setupbox"><h3>📡 Telefonla katılım için son adım</h3>
+              <p>Program şu an bilgisayardaki dosyadan açıldı. Telefonların QR ile açabilmesi için bu dosyanın <b>internette bir adresi</b> olmalı <i>(yalnızca bir kez yapılır)</i>:</p>
+              <ol><li>Dosyanın adını <b>index.html</b> yapıp bir klasöre koyun, klasörü <b>app.netlify.com/drop</b> sayfasına sürükleyin (ücretsiz) — veya GitHub Pages / okul sitesine yükleyin.</li>
+              <li>Verilen adresi aşağıya yapıştırın <i>ya da</i> programı tahtada doğrudan o adresten açın.</li></ol>
+              <div class="row" style="flex-wrap:nowrap"><input id="hUrl" type="url" placeholder="https://....netlify.app"><button class="btn green" id="hUrlSave">Kaydet</button></div></div>`}
+            <div style="margin-top:8px;color:var(--muted);font-weight:700">ODA KODU</div><div class="roomcode">${this.room}</div>
+            ${url ? `<div class="joinurl">${esc(url)}</div>` : ''}
+          </div>
+          <div>
+            <div class="card"><div class="row" style="justify-content:space-between"><div><span class="bigcount" id="hLobbyCount">${this.players.size}</span> <b>katılımcı</b></div>
+              <button class="btn red big" id="hStart" ${this.players.size ? '' : 'disabled'}>▶ Yarışmayı Başlat</button></div></div>
+            <div class="card"><div class="players">${this.players.size ? Array.from(this.players.values()).map(p => `<div class="pchip" data-pid="${p.pid}" title="Çıkarmak için dokun"><span class="av">${esc(p.avatar)}</span>${esc(p.name)}${p.bot ? '<span class="tag">sanal</span>' : ''}</div>`).join('') : '<p style="color:var(--muted)">Öğrenciler bekleniyor… ⏳</p>'}</div></div>
+            <div class="card"><h3>Katılımcı ekle</h3><div class="row">
+              <button class="btn teal" id="hPhone">📱 Telefon simülatörü aç</button>
+              <button class="btn" id="hTab">🗂️ Yeni sekmede öğrenci ekranı</button>
+              <button class="btn gold" id="hBots">🤖 +5 sanal öğrenci</button>
+              <button class="btn ghost" id="hClear">Sanal öğrencileri sil</button></div>
+              <p class="note">Simülatör ekranları gerçek bir öğrenci telefonu gibi çalışır: isim yazıp katılırlar ve sorulara kendi ekranlarından cevap verirler.</p></div>
+          </div></div>`;
+      $('#hBack').onclick = () => this.close();
+      $('#hStart').onclick = () => this.start();
+      $('#hPhone').onclick = () => openPhoneSim(this.room);
+      $('#hTab').onclick = () => { const w = window.open(this.joinUrl() || (location.href.split('#')[0] + '#join=' + this.room + Net.param()), '_blank'); if (!w) toast('Açılır pencere engellendi'); };
+      if ($('#hUrlSave')) $('#hUrlSave').onclick = () => { const v = $('#hUrl').value.trim(); if (!/^https?:\/\//.test(v)) { toast('Adres http:// veya https:// ile başlamalı'); return; } CFG.joinUrl = v; saveCfg(); this.render(); };
+      $('#hBots').onclick = () => this.addBots(5);
+      $('#hClear').onclick = () => { this.players.forEach((p, k) => p.bot && this.players.delete(k)); this.render(); };
+      $$('.pchip', el).forEach(c => c.onclick = () => { const p = this.players.get(c.dataset.pid); if (p && confirm(`${p.name} yarışmadan çıkarılsın mı?`)) { this.players.delete(p.pid); if (!p.bot) this.bus.send({ t: 'kick', to: p.pid }); this.render(); } });
+      return;
+    }
+    if (ph === 'question' || ph === 'reveal') {
+      const q = this.qs[this.qi], m = RES[q.key], rev = ph === 'reveal';
+      const counts = [0, 0, 0, 0]; q.answers.forEach(a => counts[a.choice]++); const maxC = Math.max(1, ...counts);
+      el.innerHTML = `<div class="qhead"><div class="qn">Soru ${this.qi + 1}/${this.qs.length}</div>
+          <div class="qt">${rev ? '✔ Doğru cevap: ' + fmtU(q.units, m) + ' mm' : `${MTYPE[q.obj.type].ic} <b style="color:var(--red)">${esc(q.obj.label)}</b> parçasının ${MTYPE[q.obj.type].q} kaç mm? <span class="pill">${m.label} · ${fmtN(m.res, 2)} mm</span>`}</div>
+          ${rev ? `<button class="btn red big" id="hNext">Sıralama ➜</button>` : `<div class="anscount">Cevaplayan<b id="hCount">${q.answers.size}/${this.players.size}</b></div>
+          <div class="ring" id="hRing"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" stroke="#dde4ee" stroke-width="10" fill="none"/><circle class="fg" cx="50" cy="50" r="42" stroke="#1fb5a5" stroke-width="10" fill="none" stroke-dasharray="264" stroke-dashoffset="0" stroke-linecap="round"/></svg><b>${this.cfg.time}</b></div>
+          <button class="btn ghost" id="hSkip">⏭ Süreyi bitir</button>`}</div>
+        <div class="card" style="padding:10px"><div id="hCalSlot"></div></div>
+        <div class="opts compact">${q.opts.map((u, i) => `<div class="opt o${i} ${rev ? (i === q.correct ? 'correct' : 'dim') : ''}"><span class="shape">${SHAPES[i]}</span>${fmtU(u, m)} mm${rev ? `<span class="cnt">${counts[i]} kişi</span><i class="bar" style="width:${counts[i] / maxC * 100}%"></i>` : ''}</div>`).join('')}</div>
+        ${rev ? `<div class="card" style="margin-top:16px"><h3>📘 Çözüm</h3>${Practice.guideHTML(this.cal)}</div>` : ''}`;
+      $('#hCalSlot').appendChild(this.calBox);
+      if (rev) $('#hNext').onclick = () => this.board(); else { $('#hSkip').onclick = () => this.reveal(); this.updateRing(this.cfg.time - (Date.now() - q.start) / 1000); }
+      return;
+    }
+    if (ph === 'board') {
+      const r = this.ranked().slice(0, 8), last = this.qi >= this.qs.length - 1;
+      el.innerHTML = `<div class="host-head"><h2>📊 Sıralama – Soru ${this.qi + 1}/${this.qs.length} sonrası</h2><button class="btn red big" id="hNext">${last ? '🏁 Sonuçları göster' : 'Sonraki soru ➜'}</button></div>
+        <div class="board">${r.map((p, i) => { const mv = p.prevRank ? p.prevRank - p.rank : 0; const a = p.last;
+          return `<div class="brow" style="animation-delay:${i * .08}s"><span class="rk">${p.rank}</span><span style="font-size:30px">${esc(p.avatar)}</span><span class="nm">${esc(p.name)} ${p.streak >= 2 ? `<span class="pill">🔥 ${p.streak}</span>` : ''}</span>
+            <span class="mv" style="color:${mv > 0 ? 'var(--ok)' : mv < 0 ? 'var(--bad)' : '#aaa'}">${mv > 0 ? '▲' + mv : mv < 0 ? '▼' + (-mv) : '•'}</span>
+            <span style="font-size:15px;color:${a && a.ok ? 'var(--ok)' : 'var(--bad)'};width:80px;text-align:right">${a && a.ok ? '+' + a.pts : '+0'}</span><span class="sc">${p.score}</span></div>`; }).join('')}</div>`;
+      $('#hNext').onclick = () => this.next();
+      return;
+    }
+    if (ph === 'end') {
+      const r = this.ranked(); const pod = [r[1], r[0], r[2]];
+      el.innerHTML = `<div class="host-head"><h2>🏁 Yarışma Bitti!</h2><button class="btn ghost" id="hCsv">⬇ Sonuçları indir (CSV)</button><button class="btn red" id="hAgain">🔁 Aynı sınıfla yeni tur</button><button class="btn" id="hNew">Yeni oda</button></div>
+        <div class="podium">${pod.map((p, i) => p ? `<div class="pod p${[2, 1, 3][i]}"><div class="av">${esc(p.avatar)}</div><div class="nm">${esc(p.name)}</div><div class="blk">${[2, 1, 3][i]}<small>${p.score} puan</small></div></div>` : '').join('')}</div>
+        <div class="card"><table class="res"><thead><tr><th>#</th><th>İsim</th><th>Puan</th><th>Doğru</th><th>Ort. süre</th></tr></thead><tbody>
+        ${r.map((p, i) => `<tr><td><b>${i + 1}</b></td><td>${esc(p.avatar)} ${esc(p.name)}${p.bot ? ' <span class="tag pill" style="font-size:11px">sanal</span>' : ''}</td><td><b>${p.score}</b></td><td>${p.correct}/${this.qs.length}</td><td>${fmtN(p.time / 1000 / this.qs.length, 1)} sn</td></tr>`).join('')}
+        </tbody></table></div>`;
+      $('#hCsv').onclick = () => this.csv();
+      $('#hAgain').onclick = () => { this.phase = 'lobby'; this.bus.send({ t: 'lobby' }); this.render(); };
+      $('#hNew').onclick = () => { this.close(); };
+    }
+  }
+};
+
+/* =====================================================================
+   9. Öğrenci (telefon) istemcisi
+   ===================================================================== */
+class PlayerClient {
+  constructor(el, o = {}) {
+    this.el = el; this.o = o; this.room = (o.room || '').toUpperCase(); this.bus = null;
+    this.pid = (!o.embedded && this.room && sessionGet('kumpas-pid-' + this.room)) || 'p-' + rid(8);
+    if (!o.embedded) { this.netL = s => { const d = $('.netdot', this.el); if (d) d.textContent = s === 'up' ? '🟢' : '🟡';
+      if (s === 'up' && this.state !== 'join' && this.bus) this.bus.send({ t: 'join', pid: this.pid, name: this.name, avatar: this.avatar }); }; Net.listeners.add(this.netL); }
+    this.name = o.name || ''; this.avatar = pick(AVATARS); this.state = 'join'; this.status = ''; this.found = false; this.q = null; this.res = null; this.cal = null;
+    if (this.room) this.connect();
+    this.render();
+    if (!o.embedded) window.addEventListener('beforeunload', () => this.bus && this.bus.send({ t: 'leave', pid: this.pid }));
+  }
+  connect() { if (this.bus) this.bus.close(); this.bus = new Bus(this.room, m => this.onMsg(m)); this.bus.send({ t: 'hello', pid: this.pid }); }
+  destroy() { clearInterval(this.jr); clearInterval(this.ar); if (this.netL) Net.listeners.delete(this.netL); if (this.bus) { this.bus.send({ t: 'leave', pid: this.pid }); this.bus.close(); } clearInterval(this.tm); }
+  onMsg(m) {
+    if (m.to && m.to !== this.pid) return;
+    switch (m.t) {
+      case 'room': if (!this.found) { this.found = true; this.title = m.title; if (this.state === 'join') this.updStatus(`✓ Oda bulundu: ${m.title}`); } break;
+      case 'joined': clearTimeout(this.jt); clearInterval(this.jr); this.found = true;
+        if (!this.o.embedded) sessionSet('kumpas-pid-' + this.room, this.pid);
+        if (this.state === 'join') { this.state = 'wait'; this.render(); Sound.join(); } break;
+      case 'lobby': if (this.state !== 'join') { this.q = null; this.state = 'wait'; this.render(); } break;
+      case 'q': if (this.state === 'join') return; if (this.q && this.q.qi === m.qi && this.state !== 'question') return;
+        clearInterval(this.ar); this.q = m; this.q.recv = Date.now(); this.state = 'question'; this.render(); break;
+      case 'got': clearInterval(this.ar); if (this.state === 'question') { this.state = 'answered'; this.render(); } break;
+      case 'result': this.res = m; this.state = 'result'; this.render(); m.ok ? Sound.ok() : Sound.bad(); break;
+      case 'final': this.fin = m; this.state = 'final'; this.render(); break;
+      case 'kick': this.state = 'join'; this.status = 'Öğretmen seni yarışmadan çıkardı.'; this.render(); break;
+      case 'closed': if (this.state !== 'join') { this.state = 'join'; this.found = false; this.status = 'Yarışma odası kapatıldı.'; this.render(); } break;
+    }
+  }
+  updStatus(s) { this.status = s; const e = $('.status', this.el); if (e) e.textContent = s; }
+  join() {
+    const code = $('.code', this.el).value.trim().toUpperCase(), name = $('.nm', this.el).value.trim();
+    if (!code) return this.updStatus('Oda kodunu yaz.'); if (!name) return this.updStatus('Adını yaz.');
+    this.name = name.slice(0, 18); if (code !== this.room || !this.bus) { this.room = code; this.connect(); }
+    const send = () => this.bus.send({ t: 'join', pid: this.pid, name: this.name, avatar: this.avatar });
+    send(); this.updStatus(Net.mq && Net.state !== 'up' ? 'İnternete bağlanılıyor…' : 'Katılınıyor…');
+    clearInterval(this.jr); let n = 0; this.jr = setInterval(() => { if (this.state !== 'join' || ++n > 10) return clearInterval(this.jr); send(); }, 2000);
+    clearTimeout(this.jt); this.jt = setTimeout(() => { if (this.state === 'join') this.updStatus('⚠️ Odaya ulaşılamadı. Oda kodu doğru mu? Tahtadaki yarışma ekranı açık mı? İnternet bağlantını kontrol et.'); }, 12000);
+  }
+  render() {
+    const el = this.el; clearInterval(this.tm);
+    const top = `<div class="pc-top"><span>${esc(this.avatar)} ${esc(this.name || 'Öğrenci')}</span><span class="sp"></span><span>${this.room ? 'Oda: ' + esc(this.room) : ''}</span><span class="netdot">${!this.o.embedded && Net.mq ? (Net.state === 'up' ? '🟢' : '🟡') : ''}</span></div>`;
+    let body = '', cls = '';
+    if (this.state === 'join') {
+      body = `<h3>📏 Kumpas Yarışması</h3>
+        <input class="code" maxlength="6" placeholder="ODA KODU" value="${esc(this.room)}">
+        <div style="display:flex;gap:8px"><input class="nm" maxlength="18" placeholder="Adın / takım adın" value="${esc(this.name)}"><button class="dice" title="Rastgele isim">🎲</button></div>
+        <div class="avs">${AVATARS.slice(0, 12).map(a => `<button class="${a === this.avatar ? 'on' : ''}" data-a="${a}">${a}</button>`).join('')}</div>
+        <button class="go">KATIL ➜</button><div class="status">${esc(this.status)}</div>`;
+    } else if (this.state === 'wait') {
+      body = `<div class="bigemoji">${esc(this.avatar)}</div><h3>Hazırsın, ${esc(this.name)}!</h3><p class="center">Adını tahtada görüyor musun? 👀<br>Öğretmen başlatınca soru burada belirecek.</p>`;
+    } else if (this.state === 'question') {
+      const q = this.q;
+      body = `<div class="center" style="font-weight:800">Soru ${q.qi + 1}/${q.total} · ${MTYPE[q.mt].ic} ${esc(q.label)} – ${MTYPE[q.mt].q}?</div><div class="tbar"><i></i></div>
+        ${q.cal ? '<div class="mini-cal"></div>' : '<p class="center">Tahtadaki kumpasa bak ve doğru ölçüyü seç!</p>'}
+        <div class="pgrid">${q.opts.map((o, i) => `<button class="pbtn o${i}" data-c="${i}"><span class="shape">${SHAPES[i]}</span>${esc(o)}</button>`).join('')}</div>`;
+    } else if (this.state === 'answered') {
+      body = `<div class="bigemoji">⏳</div><h3>Cevabın alındı!</h3><p class="center">Diğerleri bekleniyor…</p>`;
+    } else if (this.state === 'result') {
+      const r = this.res; cls = r.ok ? 'res-ok' : 'res-bad';
+      body = `<div class="bigemoji">${r.ok ? '🎉' : r.answered ? '😕' : '⌛'}</div><h3>${r.ok ? 'Doğru!' : r.answered ? 'Yanlış' : 'Süre doldu'}</h3>
+        ${r.ok ? `<div class="score">+${r.pts}</div>${r.bonus ? `<p class="center">🔥 Seri bonusu +${r.bonus}</p>` : ''}` : `<p class="center">Doğru cevap: <b>${esc(r.correct)}</b></p>`}
+        <p class="center" style="font-size:20px">Toplam: <b>${r.score}</b> puan<br>Sıralaman: <b>${r.rank}.</b> / ${r.of}</p>`;
+    } else if (this.state === 'final') {
+      const f = this.fin;
+      body = `<div class="bigemoji">${f.rank === 1 ? '🥇' : f.rank === 2 ? '🥈' : f.rank === 3 ? '🥉' : '🏅'}</div><h3>${f.rank}. oldun!</h3>
+        <div class="score">${f.score}</div><p class="center">${f.correct}/${f.total} doğru · ${f.of} katılımcı<br>Tebrikler ${esc(this.name)}! 👏</p>`;
+    }
+    el.innerHTML = `<div class="pc ${cls}">${top}<div class="pc-body">${body}</div></div>`;
+    if (this.state === 'join') {
+      $$('.avs button', el).forEach(b => b.onclick = () => { this.avatar = b.dataset.a; $$('.avs button', el).forEach(x => x.classList.toggle('on', x === b)); });
+      $('.dice', el).onclick = () => { $('.nm', el).value = pick(BOT_NAMES) + ' ' + rnd(1, 99); };
+      $('.go', el).onclick = () => this.join();
+      $('.nm', el).onkeydown = e => { if (e.key === 'Enter') this.join(); };
+    }
+    if (this.state === 'question') {
+      const q = this.q;
+      if (q.cal) { const mc = $('.mini-cal', el); const c = new Caliper(mc, { interactive: false, readout: false }); c.setInteractive(false); c.setMode(q.key); c.setUnits(q.cal.units, true); c.setObject(q.cal); }
+      $$('.pbtn', el).forEach(b => b.onclick = () => { if (this.state !== 'question') return; const ans = { t: 'ans', pid: this.pid, qi: q.qi, choice: +b.dataset.c }; this.bus.send(ans); this.state = 'answered'; this.render();
+        clearInterval(this.ar); let n = 0; this.ar = setInterval(() => { if (this.state !== 'answered' || ++n > 6) return clearInterval(this.ar); this.bus.send(ans); }, 1500); });
+      const bar = $('.tbar i', el);
+      const tick = () => { const left = q.left - (Date.now() - q.recv); bar.style.width = Math.max(0, left / (q.time * 1000) * 100) + '%'; if (left <= 0) { clearInterval(this.tm); if (this.state === 'question') { $$('.pbtn', el).forEach(b => b.disabled = true); } } };
+      tick(); this.tm = setInterval(tick, 150);
+    }
+  }
+}
+
+/* Telefon simülatörü pencereleri */
+const PhoneSims = [];
+function openPhoneSim(room) {
+  if (PhoneSims.length >= 6) { toast('En fazla 6 simülatör açılabilir.'); return; }
+  const w = document.createElement('div'); w.className = 'phone-win';
+  const n = PhoneSims.length; w.style.right = (12 + n * 36) + 'px'; w.style.bottom = (8 + n * 18) + 'px';
+  w.innerHTML = `<div class="ph-head">📱 Öğrenci telefonu ${n + 1}<span class="sp"></span><button data-a="min" title="Küçült">–</button><button data-a="x" title="Kapat">✕</button></div><div class="phone-frame"><div class="phone-screen"></div></div>`;
+  document.body.appendChild(w);
+  const pc = new PlayerClient($('.phone-screen', w), { room, embedded: true }); PhoneSims.push(pc);
+  $('[data-a=x]', w).onclick = () => { pc.destroy(); w.remove(); PhoneSims.splice(PhoneSims.indexOf(pc), 1); };
+  $('[data-a=min]', w).onclick = () => w.classList.toggle('min');
+  // sürükle
+  const h = $('.ph-head', w); let d = null;
+  h.addEventListener('pointerdown', e => { if (e.target.tagName === 'BUTTON') return; const r = w.getBoundingClientRect(); d = { x: e.clientX - r.left, y: e.clientY - r.top }; h.setPointerCapture(e.pointerId); });
+  h.addEventListener('pointermove', e => { if (!d) return; w.style.right = 'auto'; w.style.bottom = 'auto'; w.style.left = Math.max(0, Math.min(innerWidth - 60, e.clientX - d.x)) + 'px'; w.style.top = Math.max(0, Math.min(innerHeight - 40, e.clientY - d.y)) + 'px'; });
+  h.addEventListener('pointerup', () => d = null);
+}
+
+/* =====================================================================
+   10. Konfeti
+   ===================================================================== */
+function confetti() {
+  const cv = $('#confetti'), ctx = cv.getContext('2d'); cv.width = innerWidth; cv.height = innerHeight;
+  const cols = ['#e30613', '#1fb5a5', '#b19a55', '#1368ce', '#d89e00', '#26890c'];
+  const ps = Array.from({ length: 160 }, () => ({ x: Math.random() * cv.width, y: -20 - Math.random() * cv.height * .5, vx: (Math.random() - .5) * 4, vy: 2 + Math.random() * 4, r: Math.random() * 6.28, s: 6 + Math.random() * 8, c: pick(cols) }));
+  const t0 = performance.now();
+  const loop = t => { ctx.clearRect(0, 0, cv.width, cv.height);
+    ps.forEach(p => { p.x += p.vx; p.y += p.vy; p.r += .1; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c; ctx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); ctx.restore(); });
+    if (t - t0 < 3500) requestAnimationFrame(loop); else ctx.clearRect(0, 0, cv.width, cv.height); };
+  requestAnimationFrame(loop);
+}
+
+/* =====================================================================
+   11. Başlat
+   ===================================================================== */
+(function boot() {
+  applyBrand(); bindSettings();
+  const closeSplash = () => { const s = $('#splash'); if (!s || s.classList.contains('out')) return; Sound.init(); Sound.join(); s.classList.add('out'); setTimeout(() => s.remove(), 450); };
+  $('#splash').addEventListener('click', closeSplash);
+  document.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === 'Escape' || e.key === ' ') closeSplash(); }, { once: true });
+  const hash = new URLSearchParams(location.hash.slice(1));
+  const joinRoom = hash.get('join');
+  if (joinRoom !== null) Net.use(hash.get('m') || (hash.get('b') != null ? +hash.get('b') : 0));
+  $('#btnSound').textContent = Sound.on ? '🔊' : '🔇';
+  $('#btnSound').onclick = () => { Sound.on = !Sound.on; store.set('kumpas-sound', Sound.on); $('#btnSound').textContent = Sound.on ? '🔊' : '🔇'; };
+  $('#btnFull').onclick = () => { const d = document; if (!d.fullscreenElement) (d.documentElement.requestFullscreen || (() => {})).call(d.documentElement); else d.exitFullscreen(); };
+  if (joinRoom !== null) {
+    document.body.classList.add('player-mode');
+    $$('.screen').forEach(s => s.classList.toggle('active', s.id === 'scr-player'));
+    new PlayerClient($('#scr-player'), { room: joinRoom });
+    return;
+  }
+  $$('[data-go]').forEach(b => b.addEventListener('click', () => go(b.dataset.go, { tab: b.dataset.tab })));
+  $('#studentGo').onclick = () => { location.hash = 'join='; location.reload(); };
+  Practice.init();
+  homeCal = new Caliper($('#homeCal'), { interactive: false, zoom: false });
+  homeCal.setInteractive(false); homeCal.setMode('0.05');
+  homeAnim(true);
+  document.addEventListener('pointerdown', () => Sound.init(), { once: true });
+})();
+</script>
+</body>
+</html>

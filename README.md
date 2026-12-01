@@ -2,4 +2,4 @@
 
 PAGEV Plastik Teknolojisi Mesleki ve Teknik Anadolu Lisesi
 
-Program: https://mehmetsrs.github.io/kumpas-egitimi/
+Programı açmak için: https://raw.githack.com/mehmetsrs/kumpas-egitimi/main/index.html

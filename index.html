@@ -629,14 +629,17 @@ const QR = (() => {
 const PAGE_ID = rid(10);
 /* İnternet üzerinden canlı yarışma: ücretsiz, herkese açık MQTT sunucuları (WebSocket).
    Tahta ve telefonlar aynı sunucuya bağlanır; QR kod hangi sunucunun kullanılacağını telefona iletir. */
-const BROKERS = [
+const BROKERS = [   // önce 443 portlu sunucular (okul ağları genelde yalnızca 443'e izin verir)
+  { name: 'Eclipse', url: 'wss://mqtt.eclipseprojects.io:443/mqtt' },
+  { name: 'Shiftr', url: 'wss://public.cloud.shiftr.io:443', user: 'public', pass: 'public' },
   { name: 'HiveMQ', url: 'wss://broker.hivemq.com:8884/mqtt' },
   { name: 'EMQX', url: 'wss://broker.emqx.io:8084/mqtt' },
   { name: 'Mosquitto', url: 'wss://test.mosquitto.org:8081/mqtt' }
 ];
 const TOPIC = room => 'pagev-kumpas-egitimi/v2/' + room;
 class MqttWs {
-  constructor(url, onMsg, onState) {
+  constructor(url, onMsg, onState, auth) {
+    this.auth = auth || {};
     this.url = url; this.onMsg = onMsg; this.onState = onState || (() => {}); this.subs = new Set(); this.pid = 1;
     this.buf = new Uint8Array(0); this.ok = false; this.closed = false; this.queue = []; this.connect();
   }
@@ -644,7 +647,8 @@ class MqttWs {
     if (this.closed) return; let ws;
     try { ws = new WebSocket(this.url, 'mqtt'); } catch (e) { this.onState('down'); return this.retry(); }
     this.ws = ws; ws.binaryType = 'arraybuffer'; this.buf = new Uint8Array(0);
-    ws.onopen = () => this.raw(0x10, [0, 4, 77, 81, 84, 84, 4, 2, 0, 40, ...this.str('kmp' + rid(12))]);
+    ws.onopen = () => { const u = this.auth.user, pw = this.auth.pass, fl = 2 | (u ? 0x80 : 0) | (pw ? 0x40 : 0);
+      this.raw(0x10, [0, 4, 77, 81, 84, 84, 4, fl, 0, 40, ...this.str('kmp' + rid(12)), ...(u ? this.str(u) : []), ...(pw ? this.str(pw) : [])]); };
     ws.onmessage = e => { if (e.data instanceof ArrayBuffer) this.feed(new Uint8Array(e.data)); };
     ws.onclose = () => { const was = this.ok; this.ok = false; clearInterval(this.ping); this.onState(was ? 'lost' : 'down'); this.retry(); };
     ws.onerror = () => {};
@@ -702,11 +706,11 @@ const Net = {
   param() { return this.custom ? '&m=' + encodeURIComponent(this.custom) : this.bIdx >= 0 ? '&b=' + this.bIdx : ''; },
   use(urlOrIdx) {                     // belirli bir sunucuya bağlan (telefon tarafı)
     if (this.mq) this.mq.close();
-    let url;
+    let url, auth = null;
     if (typeof urlOrIdx === 'string' && urlOrIdx) { this.custom = urlOrIdx; this.bIdx = -1; url = urlOrIdx; }
-    else { this.custom = ''; this.bIdx = Math.max(0, Math.min(BROKERS.length - 1, +urlOrIdx || 0)); url = BROKERS[this.bIdx].url; }
+    else { this.custom = ''; this.bIdx = Math.max(0, Math.min(BROKERS.length - 1, +urlOrIdx || 0)); url = BROKERS[this.bIdx].url; auth = BROKERS[this.bIdx]; }
     this.setState('connecting');
-    this.mq = new MqttWs(url, (t, s) => { try { this.recv(JSON.parse(s)); } catch (e) {} }, st => { if (st === 'up') this.fails = 0; this.setState(st === 'up' ? 'up' : 'connecting'); });
+    this.mq = new MqttWs(url, (t, s) => { try { this.recv(JSON.parse(s)); } catch (e) {} }, st => { if (st === 'up') this.fails = 0; this.setState(st === 'up' ? 'up' : 'connecting'); }, auth);
     this.hub.forEach(b => this.mq.subscribe(TOPIC(b.room)));
   },
   auto(custom) {                      // öğretmen tarafı: çalışan ilk ücretsiz sunucuyu bul
@@ -1409,7 +1413,8 @@ const Host = {
       const url = this.joinUrl(); let qr = '';
       if (url) { try { qr = QR.svg(url, url.length > 200 ? 'L' : 'M'); } catch (e) { qr = '<p>QR üretilemedi (adres çok uzun).</p>'; } }
       const st = Net.state, live = st === 'up' ? `<div class="live ok">🟢 İnternet yarışma sunucusuna bağlı <small>(${esc(Net.brokerName())})</small></div>`
-        : Net.fails >= BROKERS.length ? `<div class="live bad">🔴 İnternete bağlanılamadı — telefonlar katılamaz. Bilgisayarın internet bağlantısını kontrol edin. (Simülatör ve sanal öğrenciler yine çalışır.)</div>`
+        : Net.fails >= BROKERS.length ? `<div class="live bad">🔴 Yarışma sunucusuna bağlanılamadı. Okul ağı engelliyor olabilir.<br>
+          <span style="font-weight:600">👉 En kolay çözüm: Kendi telefonunuzun <b>internet paylaşımını (hotspot)</b> açın ve tahta bilgisayarını o ağa bağlayın; sonra bu odayı kapatıp yeniden açın. Öğrenciler kendi mobil verileriyle katılır.</span></div>`
         : `<div class="live wait">🟡 İnternet sunucusuna bağlanılıyor…</div>`;
       el.innerHTML = `<div class="host-head"><h2>📲 Telefonundan QR kodu okut, adını yaz, katıl!</h2>
           <button class="btn ghost" id="hBack">✕ Odayı kapat</button></div>

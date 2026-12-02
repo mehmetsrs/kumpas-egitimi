@@ -339,7 +339,7 @@ details summary{cursor:pointer;font-weight:700;color:var(--navy)}
     <div class="splash-logos"><div class="logo-slot" data-logo="1"></div><div class="logo-slot" data-logo="2"></div></div>
     <div class="school" data-bind="school"></div>
     <div class="splash-title">📏 <span data-bind="title">Kumpas Eğitimi</span></div>
-    <div class="splash-sub">Dış çap · İç çap · Derinlik — ölç, oku, yarış!</div>
+    <div class="splash-sub">Dış çap · İç çap · Derinlik — ölç, oku, yarış! <small style="opacity:.6">· Sürüm 4</small></div>
     <button class="btn big splash-go" id="splashGo">Başla ▶</button>
   </div>
 </div>
@@ -653,7 +653,7 @@ class MqttWs {
     ws.onclose = () => { const was = this.ok; this.ok = false; clearInterval(this.ping); this.onState(was ? 'lost' : 'down'); this.retry(); };
     ws.onerror = () => {};
   }
-  retry() { if (this.closed) return; clearTimeout(this.rt); this.rt = setTimeout(() => this.connect(), 2500); }
+  retry() { if (this.closed || this.auth.probe) return; clearTimeout(this.rt); this.rt = setTimeout(() => this.connect(), 2500); }
   str(s) { const b = new TextEncoder().encode(s); return [b.length >> 8, b.length & 255, ...b]; }
   raw(h, body) {
     const len = []; let n = body.length;
@@ -675,6 +675,7 @@ class MqttWs {
   packet(h, p) {
     const t = h >> 4;
     if (t === 2) {               // CONNACK
+      if (p[1] !== 0) { this.onState('refused'); this.close(); return; }
       if (p[1] === 0) {
         this.ok = true; this.subs.forEach(s => this.sub0(s));
         clearInterval(this.ping); this.ping = setInterval(() => this.raw(0xC0, []), 20000);
@@ -703,7 +704,7 @@ const Net = {
   },
   setState(s) { this.state = s; this.listeners.forEach(f => { try { f(s); } catch (e) {} }); },
   brokerName() { return this.custom ? 'özel sunucu' : (BROKERS[this.bIdx] || {}).name || ''; },
-  param() { return this.custom ? '&m=' + encodeURIComponent(this.custom) : this.bIdx >= 0 ? '&b=' + this.bIdx : ''; },
+  param() { return this.custom ? '&m=' + encodeURIComponent(this.custom) : this.bIdx >= 0 ? '&s=' + BROKERS[this.bIdx].name.toLowerCase() : ''; },
   use(urlOrIdx) {                     // belirli bir sunucuya bağlan (telefon tarafı)
     if (this.mq) this.mq.close();
     let url, auth = null;
@@ -713,16 +714,30 @@ const Net = {
     this.mq = new MqttWs(url, (t, s) => { try { this.recv(JSON.parse(s)); } catch (e) {} }, st => { if (st === 'up') this.fails = 0; this.setState(st === 'up' ? 'up' : 'connecting'); }, auth);
     this.hub.forEach(b => this.mq.subscribe(TOPIC(b.room)));
   },
-  auto(custom) {                      // öğretmen tarafı: çalışan ilk ücretsiz sunucuyu bul
+  auto(custom) {                      // öğretmen tarafı: tüm ücretsiz sunucuları AYNI ANDA dene, ilk bağlananı kullan
     clearTimeout(this.autoT);
     if (custom) { if (this.custom !== custom || !this.mq) this.use(custom); return; }
     if (this.mq && !this.custom && this.state === 'up') return;
-    let i = this.bIdx >= 0 && !this.custom ? this.bIdx : 0; this.fails = 0;
-    const tryOne = () => {
-      this.use(i);
-      this.autoT = setTimeout(() => { if (this.state !== 'up') { this.fails++; i = (i + 1) % BROKERS.length; tryOne(); } }, 6000);
-    };
-    tryOne();
+    if (this.mq) { this.mq.close(); this.mq = null; }
+    (this.probes || []).forEach(p => p.close());
+    this.diag = BROKERS.map(b => ({ name: b.name, st: '…' })); this.setState('connecting');
+    let won = false; const probes = this.probes = [];
+    BROKERS.forEach((b, i) => {
+      const m = new MqttWs(b.url, () => {}, st => {
+        if (st === 'up') {
+          this.diag[i].st = '✅';
+          if (!won) { won = true; clearTimeout(this.autoT); probes.forEach(p => p.close()); this.use(i); }
+        } else if (!won && this.diag[i].st === '…') { this.diag[i].st = st === 'refused' ? '⛔' : '❌'; this.setState(this.state); }
+      }, Object.assign({ probe: true }, b));
+      probes.push(m);
+    });
+    this.autoT = setTimeout(() => {
+      if (won) return;
+      probes.forEach(p => p.close());
+      this.diag.forEach(d => { if (d.st === '…') d.st = '⏱️'; });
+      this.fails = BROKERS.length; this.setState('down');
+      this.autoT = setTimeout(() => this.auto(), 15000);
+    }, 10000);
   },
   watch(room) { if (this.mq) this.mq.subscribe(TOPIC(room)); },
   send(env) {
@@ -964,7 +979,8 @@ const BADGE = {
   1: `<svg viewBox="0 0 300 110" xmlns="http://www.w3.org/2000/svg"><path d="M14 8c30 4 46 14 52 30" stroke="#b19a55" stroke-width="12" fill="none" stroke-linecap="round"/><path d="M12 30c30 4 46 14 52 30" stroke="#333" stroke-width="12" fill="none" stroke-linecap="round"/><path d="M10 52c30 4 46 14 52 30" stroke="#e30613" stroke-width="12" fill="none" stroke-linecap="round"/><path d="M14 80h40l-20 26z" fill="#e30613"/><path d="M28 98h12l-6 8z" fill="#111"/><text x="74" y="70" font-family="Impact,Arial Black,sans-serif" font-size="64" fill="#e30613">harezmî</text><text x="150" y="98" font-family="Arial,sans-serif" font-weight="700" font-size="20" fill="#b19a55">Eğitim Modeli</text></svg>`,
   2: `<svg viewBox="0 0 170 220" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="bgP" x1="0" x2="1"><stop offset="0" stop-color="#14857a"/><stop offset=".6" stop-color="#23c0b0"/><stop offset="1" stop-color="#1aa596"/></linearGradient><linearGradient id="bgN" x1="0" x2="1"><stop offset="0" stop-color="#121b2e"/><stop offset="1" stop-color="#4a5a75"/></linearGradient></defs><path d="M48 8h40a42 42 0 0 1 22 78l-62 36z" fill="url(#bgP)"/><path d="M48 132l38-22v46a19 19 0 0 1-38 0z" fill="url(#bgN)"/><text x="85" y="208" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="40" fill="#14213d">PAGEV</text></svg>`
 };
-const PUBLIC_URL = 'https://raw.githack.com/mehmetsrs/kumpas-egitimi/main/index.html';   // programın internetteki adresi (QR buraya yönlenir)
+const APP_VER = '4';
+const PUBLIC_URL = 'https://raw.githack.com/mehmetsrs/kumpas-egitimi/main/index.html?v=' + APP_VER;   // programın internetteki adresi (QR buraya yönlenir)
 const DEF_CFG = { title: 'Kumpas Eğitimi', subtitle: '', school: 'PAGEV PLASTİK TEKNOLOJİSİ MESLEKİ VE TEKNİK ANADOLU LİSESİ', l1mode: 'img', l2mode: 'img', l1custom: '', l2custom: '', joinUrl: '', mqtt: '' };
 const CFG = Object.assign({}, DEF_CFG, store.get('kumpas-cfg2', {}));
 function logoHTML(n) {
@@ -1414,7 +1430,7 @@ const Host = {
       if (url) { try { qr = QR.svg(url, url.length > 200 ? 'L' : 'M'); } catch (e) { qr = '<p>QR üretilemedi (adres çok uzun).</p>'; } }
       const st = Net.state, live = st === 'up' ? `<div class="live ok">🟢 İnternet yarışma sunucusuna bağlı <small>(${esc(Net.brokerName())})</small></div>`
         : Net.fails >= BROKERS.length ? `<div class="live bad">🔴 Yarışma sunucusuna bağlanılamadı. Okul ağı engelliyor olabilir.<br>
-          <span style="font-weight:600">👉 En kolay çözüm: Kendi telefonunuzun <b>internet paylaşımını (hotspot)</b> açın ve tahta bilgisayarını o ağa bağlayın; sonra bu odayı kapatıp yeniden açın. Öğrenciler kendi mobil verileriyle katılır.</span></div>`
+          <span style="font-weight:600">👉 En kolay çözüm: Kendi telefonunuzun <b>internet paylaşımını (hotspot)</b> açın ve tahta bilgisayarını o ağa bağlayın; sonra bu odayı kapatıp yeniden açın. Öğrenciler kendi mobil verileriyle katılır.</span><br><span style="font-weight:600;font-size:13px">Sunucu testi: ${(Net.diag || []).map(d => esc(d.name) + ' ' + d.st).join(' · ')}</span></div>`
         : `<div class="live wait">🟡 İnternet sunucusuna bağlanılıyor…</div>`;
       el.innerHTML = `<div class="host-head"><h2>📲 Telefonundan QR kodu okut, adını yaz, katıl!</h2>
           <button class="btn ghost" id="hBack">✕ Odayı kapat</button></div>
@@ -1425,7 +1441,7 @@ const Host = {
               <ol><li>Dosyanın adını <b>index.html</b> yapıp bir klasöre koyun, klasörü <b>app.netlify.com/drop</b> sayfasına sürükleyin (ücretsiz) — veya GitHub Pages / okul sitesine yükleyin.</li>
               <li>Verilen adresi aşağıya yapıştırın <i>ya da</i> programı tahtada doğrudan o adresten açın.</li></ol>
               <div class="row" style="flex-wrap:nowrap"><input id="hUrl" type="url" placeholder="https://....netlify.app"><button class="btn green" id="hUrlSave">Kaydet</button></div></div>`}
-            <div style="margin-top:8px;color:var(--muted);font-weight:700">ODA KODU</div><div class="roomcode">${this.room}</div>
+            <div style="margin-top:8px;color:var(--muted);font-weight:700">ODA KODU</div><div class="roomcode">${this.room}</div><div style="font-size:12px;color:var(--muted);margin-top:4px">Sürüm ${APP_VER}${Net.diag && Net.state !== 'up' ? ' · ' + Net.diag.map(d => esc(d.name) + ' ' + d.st).join(' · ') : ''}</div>
             ${url ? `<div class="joinurl">${esc(url)}</div>` : ''}
           </div>
           <div>
@@ -1621,7 +1637,7 @@ function confetti() {
   document.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === 'Escape' || e.key === ' ') closeSplash(); }, { once: true });
   const hash = new URLSearchParams(location.hash.slice(1));
   const joinRoom = hash.get('join');
-  if (joinRoom !== null) Net.use(hash.get('m') || (hash.get('b') != null ? +hash.get('b') : 0));
+  if (joinRoom !== null) Net.use(hash.get('m') || (hash.get('s') ? Math.max(0, BROKERS.findIndex(b => b.name.toLowerCase() === hash.get('s'))) : +hash.get('b') || 0));
   $('#btnSound').textContent = Sound.on ? '🔊' : '🔇';
   $('#btnSound').onclick = () => { Sound.on = !Sound.on; store.set('kumpas-sound', Sound.on); $('#btnSound').textContent = Sound.on ? '🔊' : '🔇'; };
   $('#btnFull').onclick = () => { const d = document; if (!d.fullscreenElement) (d.documentElement.requestFullscreen || (() => {})).call(d.documentElement); else d.exitFullscreen(); };
